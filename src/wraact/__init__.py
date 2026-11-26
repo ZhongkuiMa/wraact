@@ -8,7 +8,7 @@ Main classes:
     - ActHull: Base class for activation hull computation
     - ReLUHull, SigmoidHull, TanhHull, ELUHull, LeakyReLUHull: Standard hulls
     - MaxPoolHull, MaxPoolHullDLP: Max pooling hulls
-    - *WithOneY variants: Optimized single-output versions
+    - ``*WithOneY`` variants: Optimized single-output versions
 
 .. seealso:: ``wraact/CONVENTIONS.md`` for code conventions.
 """

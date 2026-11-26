@@ -110,7 +110,6 @@ class ReLUHull(ReLULikeHull):
 
             Refer to the paper:
             `ReLU Hull Approximation <https://dl.acm.org/doi/pdf/10.1145/3632917>`__
-            :cite:`ma_relu_2024`
 
         :param c: The constraints of the input polytope.
         :param v: The vertices of the input polytope.

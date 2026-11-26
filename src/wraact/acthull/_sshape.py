@@ -37,7 +37,6 @@ class SShapeHull(ActHull, ABC):
         `Efficient Neural Network Verification via Adaptive Refinement and Adversarial
         Search
         <https://ecai2020.eu/papers/384_paper.pdf>`__
-        :cite:`henriksen_efficient_2020`
         for numerically calculating the tangent lines of Sigmoid and Tanh functions.
     """
 

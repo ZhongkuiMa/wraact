@@ -48,7 +48,7 @@ class MaxPoolHullDLP(ReLULikeHull):
     .. seealso::
         Refer to the paper
         `Formal Verification of Piece-Wise Linear Feed-Forward Neural Networks
-        <https://arxiv.org/pdf/1705.01320>`__ :cite:`ehlers_formal_2017`
+        <https://arxiv.org/pdf/1705.01320>`__
         for theoretical proof.
 
     """
@@ -100,7 +100,7 @@ class MaxPoolHullDLP(ReLULikeHull):
         .. seealso::
             Refer to the paper
             `Formal Verification of Piece-Wise Linear Feed-Forward Neural Networks
-            <https://arxiv.org/pdf/1705.01320>`__ :cite:`ehlers_formal_2017`
+            <https://arxiv.org/pdf/1705.01320>`__
             for specific constraints and theoretical proof.
 
         :param lb: The lower bounds of the input variables.
@@ -326,7 +326,7 @@ class MaxPoolHull(MaxPoolHullDLP):
     .. seealso::
         Refer to the paper
         `Formal Verification of Piece-Wise Linear Feed-Forward Neural Networks
-        <https://arxiv.org/pdf/1705.01320>`__ :cite:`ehlers_formal_2017`
+        <https://arxiv.org/pdf/1705.01320>`__
         for theoretical proof.
     """
 
