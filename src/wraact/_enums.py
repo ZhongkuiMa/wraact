@@ -18,7 +18,7 @@ class TopKSelector(StrEnum):
     activation; ``ActHullWithOneY._n_output_constrs`` caps the number kept.
     This enum picks the selection criterion. Each constraint has the form
     ``const + sum(input_coefs * x) + beta * y >= 0``; for ReLU
-    ``beta <= 0`` after the clamp at :func:`wraact.oney._relu.cal_mn_constrs`.
+    ``beta <= 0`` after the clamp at :meth:`wraact.oney._relu.ReLUHullWithOneY.cal_mn_constrs`.
 
     :cvar BETA_MIN: Sort ascending by beta; pick first k. Default. Selects
         constraints with the strongest output-direction tilt (most negative
