@@ -17,10 +17,14 @@ from wraact.oney._act import ActHullWithOneY
 
 
 class SShapeHullWithOneY(ActHullWithOneY, SShapeHull, ABC):
-    """
-    The base class for the S-shape activation functions to calculate the function hull with only one output dimension.
+    """Provide tangent-based construction for one S-shaped output.
 
     Please refer to the :class:`ActHullWithOneY` and :class:`SShapeHull` for more details.
+
+    :param dtype_cdd: CDD arithmetic mode: ``"float"`` or ``"fraction"``.
+    :param n_output_constraints: Maximum number of ranked output constraints
+        to retain.
+    :param topk_selector: Ranking rule used to select retained constraints.
     """
 
     def cal_constrs(

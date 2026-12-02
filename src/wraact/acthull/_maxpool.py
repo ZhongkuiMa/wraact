@@ -15,11 +15,18 @@ from wraact.acthull._relulike import ReLULikeHull
 
 
 class MaxPoolHullDLP(ReLULikeHull):
-    """
-    This is to calculate the function hull for the max pooling activation function.
+    """Compute MaxPool graph constraints through a DLP upper envelope.
 
     In this method, we construct a DLP function as the upper bound of a MaxPool
     function.
+
+    :param if_cal_single_neuron_constrs: Include coordinate-wise constraints
+        derived from input bounds.
+    :param if_cal_multi_neuron_constrs: Include joint constraints derived from
+        the input polytope.
+    :param if_use_double_orders: Repeat joint construction under reversed
+        variable order.
+    :param dtype_cdd: CDD arithmetic mode: ``"float"`` or ``"fraction"``.
 
     .. tip::
 
@@ -299,10 +306,17 @@ class MaxPoolHullDLP(ReLULikeHull):
 
 
 class MaxPoolHull(MaxPoolHullDLP):
-    """
-    This is to calculate the function hull for the max pooling activation function.
+    """Compute MaxPool graph constraints without the DLP shortcut.
 
     In this method, we calculate the function hull without constructing a DLP function.
+
+    :param if_cal_single_neuron_constrs: Include coordinate-wise constraints
+        derived from input bounds.
+    :param if_cal_multi_neuron_constrs: Include joint constraints derived from
+        the input polytope.
+    :param if_use_double_orders: Repeat joint construction under reversed
+        variable order.
+    :param dtype_cdd: CDD arithmetic mode: ``"float"`` or ``"fraction"``.
 
     .. tip::
 

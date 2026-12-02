@@ -13,10 +13,14 @@ from wraact.oney._relulike import ReLULikeHullWithOneY
 
 
 class ReLUHullWithOneY(ReLULikeHullWithOneY, ReLUHull):
-    """
-    The class to calculate the function hull for the rectified linear unit (ReLU) activation function with only one output dimension.
+    """Compute ReLU constraints for one extended output coordinate.
 
     Please refer to the :class:`ReLULikeHullWithOneY` and :class:`ReLUHull` for more details.
+
+    :param dtype_cdd: CDD arithmetic mode: ``"float"`` or ``"fraction"``.
+    :param n_output_constraints: Maximum number of ranked output constraints
+        to retain.
+    :param topk_selector: Ranking rule used to select retained constraints.
     """
 
     @classmethod

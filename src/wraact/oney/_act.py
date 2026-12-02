@@ -19,13 +19,16 @@ from wraact.acthull import ActHull
 
 
 class ActHullWithOneY(ActHull, ABC):
-    """
-    An object used to calculate the convex hull of the activation function with only extending one output dimension.
+    """Compute activation constraints while extending one output coordinate.
 
-    We only need several output constraints which have big beta values, which provide the important multi-neuron constraints.
+    The construction ranks output constraints and retains a bounded subset for
+    the selected output coordinate.
 
-    :param dtype_cdd: The data type used in pycddlib library.
-    :param n_output_constraints: The number of output constraints.
+    :param dtype_cdd: CDD arithmetic mode: ``"float"`` for speed or
+        ``"fraction"`` for rationalized fallback calculations.
+    :param n_output_constraints: Maximum number of ranked output constraints
+        to retain.
+    :param topk_selector: Ranking rule used to select retained constraints.
     """
 
     __slots__ = ("_n_output_constrs", "_topk_selector")

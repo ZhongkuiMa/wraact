@@ -10,10 +10,17 @@ from wraact.acthull._sshape import SShapeHull
 
 
 class TanhHull(SShapeHull):
-    """
-    This is to calculate the function hull for the hyperbolic tangent activation function.
+    """Compute hyperbolic-tangent graph constraints over a bounded region.
 
     Please refer to the :class:`SShapeHull` for more details.
+
+    :param if_cal_single_neuron_constrs: Include coordinate-wise constraints
+        derived from input bounds.
+    :param if_cal_multi_neuron_constrs: Include joint constraints derived from
+        the input polytope.
+    :param if_use_double_orders: Repeat joint construction under reversed
+        variable order.
+    :param dtype_cdd: CDD arithmetic mode: ``"float"`` or ``"fraction"``.
     """
 
     _OUTPUT_LOWER_BOUND = -1.0

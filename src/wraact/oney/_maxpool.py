@@ -14,10 +14,14 @@ from wraact.oney._relulike import ReLULikeHullWithOneY
 
 
 class MaxPoolHullDLPWithOneY(ReLULikeHullWithOneY, MaxPoolHullDLP):
-    """
-    The class to calculate the function hull for the max pooling layer with only one output dimension.
+    """Compute DLP MaxPool constraints for one extended output coordinate.
 
     Please refer to the :class:`ReLULikeHullWithOneY` and :class:`MaxPoolHullDLP` for more details.
+
+    :param dtype_cdd: CDD arithmetic mode: ``"float"`` or ``"fraction"``.
+    :param n_output_constraints: Maximum number of ranked output constraints
+        to retain.
+    :param topk_selector: Ranking rule used to select retained constraints.
     """
 
     def cal_constrs(
@@ -89,10 +93,14 @@ class MaxPoolHullDLPWithOneY(ReLULikeHullWithOneY, MaxPoolHullDLP):
 
 
 class MaxPoolHullWithOneY(MaxPoolHullDLPWithOneY, MaxPoolHull):
-    """
-    The class to calculate the function hull for the max pooling layer with only one output dimension.
+    """Compute direct MaxPool constraints for one extended output coordinate.
 
     Please refer to the :class:`MaxPoolHullDLPWithOneY` and :class:`MaxPoolHull` for more details.
+
+    :param dtype_cdd: CDD arithmetic mode: ``"float"`` or ``"fraction"``.
+    :param n_output_constraints: Maximum number of ranked output constraints
+        to retain.
+    :param topk_selector: Ranking rule used to select retained constraints.
     """
 
     @classmethod

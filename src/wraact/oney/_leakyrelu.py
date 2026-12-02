@@ -8,8 +8,12 @@ from wraact.oney._relulike import ReLULikeHullWithOneY
 
 
 class LeakyReLUHullWithOneY(ReLULikeHullWithOneY, LeakyReLUHull):
-    """
-    The class to calculate the function hull for the leaky rectified linear unit (Leaky ReLU) activation function with only one output dimension.
+    """Compute LeakyReLU constraints for one extended output coordinate.
 
     Please refer to the :class:`ReLULikeHullWithOneY` and :class:`LeakyReLUHull` for more details.
+
+    :param dtype_cdd: CDD arithmetic mode: ``"float"`` or ``"fraction"``.
+    :param n_output_constraints: Maximum number of ranked output constraints
+        to retain.
+    :param topk_selector: Ranking rule used to select retained constraints.
     """

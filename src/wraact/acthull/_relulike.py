@@ -18,11 +18,19 @@ from wraact.acthull._utils import cal_mn_constrs_with_one_y_dlp
 
 
 class ReLULikeHull(ActHull, ABC):
-    """Base class for ReLU-like activation function hull computation.
+    """Provide DLP hull construction for activations with a kink at zero.
 
     ReLU-like functions are piecewise linear with a kink at zero. This class
     provides methods for computing tight convex hull constraints using
     Double Linear Programming (DLP) techniques.
+
+    :param if_cal_single_neuron_constrs: Include coordinate-wise constraints
+        derived from input bounds.
+    :param if_cal_multi_neuron_constrs: Include joint constraints derived from
+        the input polytope.
+    :param if_use_double_orders: Repeat joint construction under reversed
+        variable order.
+    :param dtype_cdd: CDD arithmetic mode: ``"float"`` or ``"fraction"``.
     """
 
     def cal_constrs(

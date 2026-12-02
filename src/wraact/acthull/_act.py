@@ -30,8 +30,7 @@ _CDD_ERRORS = (
 
 
 class ActHull(ABC):
-    """
-    An object used to calculate the function hull of the activation function.
+    """Compute activation-graph constraints over a bounded input region.
 
     :param if_cal_single_neuron_constrs: Whether to calculate single-neuron
         constraints.
@@ -50,7 +49,8 @@ class ActHull(ABC):
         There is an improvement for ReLU functions but not very useful for other
         activation functions.
 
-    :param dtype_cdd: The data type used in pycddlib library.
+    :param dtype_cdd: CDD arithmetic mode: ``"float"`` for speed or
+        ``"fraction"`` for rationalized fallback calculations.
 
     .. tip::
         Even though the precision is important when calculating the function hull,

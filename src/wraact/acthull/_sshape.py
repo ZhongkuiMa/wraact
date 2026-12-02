@@ -15,10 +15,17 @@ from wraact.acthull._utils import cal_mn_constrs_with_one_y_dlp
 
 
 class SShapeHull(ActHull, ABC):
-    """
-    This is the base class for the S-shaped activation functions to calculate the function hull.
+    """Provide tangent-based hull construction for S-shaped activations.
 
     The S-shaped activation functions include the sigmoid, hyperbolic tangent, etc.
+
+    :param if_cal_single_neuron_constrs: Include coordinate-wise constraints
+        derived from input bounds.
+    :param if_cal_multi_neuron_constrs: Include joint constraints derived from
+        the input polytope.
+    :param if_use_double_orders: Repeat joint construction under reversed
+        variable order.
+    :param dtype_cdd: CDD arithmetic mode: ``"float"`` or ``"fraction"``.
 
     .. tip::
         Overall, to calculate the function hull of the S-shaped activation functions, we

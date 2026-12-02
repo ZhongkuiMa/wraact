@@ -12,7 +12,16 @@ from wraact.acthull._relulike import ReLULikeHull
 
 
 class ELUHull(ReLULikeHull):
-    """This is to calculate the function hull for the exponential linear unit (ELU) activation function."""
+    """Compute ELU graph constraints over a bounded input region.
+
+    :param if_cal_single_neuron_constrs: Include coordinate-wise constraints
+        derived from input bounds.
+    :param if_cal_multi_neuron_constrs: Include joint constraints derived from
+        the input polytope.
+    :param if_use_double_orders: Repeat joint construction under reversed
+        variable order.
+    :param dtype_cdd: CDD arithmetic mode: ``"float"`` or ``"fraction"``.
+    """
 
     @classmethod
     def cal_sn_constrs(

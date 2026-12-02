@@ -5,10 +5,12 @@ __all__ = ["DegeneratedError", "NotConvergedError"]
 
 
 class DegeneratedError(Exception):
-    """
-    An exception for degenerated input polytope when calculating function hull.
+    """Report a polytope that cannot support the requested hull construction.
 
-    It means the number of vertices is fewer than the dimension.
+    The usual case has fewer affinely independent vertices than the ambient
+    dimension.
+
+    :param message: Human-readable explanation of the degeneracy.
     """
 
     def __init__(self, message="The polytope is degenerated."):
@@ -20,11 +22,9 @@ class DegeneratedError(Exception):
 
 
 class NotConvergedError(Exception):
-    """
-    An exception for not converged calculation in an algorithm.
+    """Report failure of an iterative geometric calculation to converge.
 
-    It means the iterative solver did not converge within the maximum
-    number of iterations.
+    :param message: Human-readable explanation of the convergence failure.
     """
 
     def __init__(self, message="The calculation is not converged."):

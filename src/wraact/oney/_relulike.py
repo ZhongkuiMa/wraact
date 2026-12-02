@@ -18,10 +18,14 @@ from wraact.oney._act import ActHullWithOneY
 
 
 class ReLULikeHullWithOneY(ActHullWithOneY, ReLULikeHull, ABC):
-    """
-    The base class for the ReLU like activation functions to calculate the function hull with only one output dimension.
+    """Provide DLP construction for one ReLU-like output coordinate.
 
     Please refer to the :class:`ActHullWithOneY` and :class:`ReLULikeHull` for more details.
+
+    :param dtype_cdd: CDD arithmetic mode: ``"float"`` or ``"fraction"``.
+    :param n_output_constraints: Maximum number of ranked output constraints
+        to retain.
+    :param topk_selector: Ranking rule used to select retained constraints.
     """
 
     def cal_constrs(
