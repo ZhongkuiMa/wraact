@@ -69,7 +69,7 @@ class ActHullWithOneY(ActHull, ABC):
         c: ndarray,
         lb: ndarray | None = None,
         ub: ndarray | None = None,
-    ) -> ndarray | None:
+    ) -> ndarray:
         """Compute hull with multi-neuron constraints for single output.
 
         Computes vertices from input constraints, updates bounds, and
@@ -78,7 +78,7 @@ class ActHullWithOneY(ActHull, ABC):
         :param c: Input constraints in H-representation. Shape: ``n, d``.
         :param lb: Lower bounds per dimension. Shape: ``d-1,``.
         :param ub: Upper bounds per dimension. Shape: ``d-1,``.
-        :return: Hull constraints or None if degenerate.
+        :return: Hull constraints.
         :raises ValueError: If input constraints are not provided.
         """
         if c is None:  # pragma: no cover - defensive check, validated by caller in cal_hull

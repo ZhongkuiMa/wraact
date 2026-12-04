@@ -116,7 +116,7 @@ class ActHull(ABC):
         input_constrs: ndarray | None = None,
         input_lower_bounds: ndarray | None = None,
         input_upper_bounds: ndarray | None = None,
-    ) -> ndarray | None:
+    ) -> ndarray:
         """
         Calculate the function hull of an activation function.
 
@@ -161,8 +161,6 @@ class ActHull(ABC):
             Format: ``[b | A_x | A_y]`` where ``b + A_x @ x + A_y @ y >= 0``.
             The first column is the bias, next ``d`` columns are input coefficients,
             last ``d`` columns are output coefficients.
-            Returns ``None`` if only single-neuron constraints are requested without
-            multi-neuron constraints.
 
         :raises ValueError: If parameters are invalid or bounds don't match dimensions.
         :raises DegeneratedError: If the input polytope is degenerate (too few vertices).
@@ -332,7 +330,7 @@ class ActHull(ABC):
         c: ndarray,
         lb: ndarray | None = None,
         ub: ndarray | None = None,
-    ) -> ndarray | None:
+    ) -> ndarray:
         """Compute hull using multi-neuron constraints from input polytope.
 
         Computes vertices from the input constraints, updates bounds, and
@@ -342,7 +340,7 @@ class ActHull(ABC):
         :param c: Input constraints in H-representation. Shape: ``n, d``.
         :param lb: Lower bounds per dimension. Shape: ``d-1,``.
         :param ub: Upper bounds per dimension. Shape: ``d-1,``.
-        :return: Multi-neuron hull constraints, or ``None`` on failure.
+        :return: Multi-neuron hull constraints.
         :raises ValueError: If input constraints are not provided or
             polytope is too small.
         """
