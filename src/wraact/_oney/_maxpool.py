@@ -71,7 +71,17 @@ class _MaxPoolHullWithOneYBase(ReLULikeHullWithOneY):
 
 
 class MaxPoolHullDLPWithOneY(_MaxPoolHullWithOneYBase, MaxPoolHullDLP):
-    """Compute DLP MaxPool constraints for one extended output coordinate."""
+    """Compute DLP MaxPool constraints for one extended output coordinate.
+
+    Please refer to :class:`ReLULikeHullWithOneY` and :class:`MaxPoolHullDLP`
+    for details.
+
+    :param dtype_cdd: CDD arithmetic mode: ``"float"`` or ``"fraction"``.
+    :param n_output_constraints: Maximum number of ranked output constraints
+        to retain.
+    :param topk_selector: Ranking rule used to select retained constraints.
+    :raises ValueError: If ``n_output_constraints`` is not a positive integer.
+    """
 
     @classmethod
     def cal_mn_constrs(
@@ -83,7 +93,16 @@ class MaxPoolHullDLPWithOneY(_MaxPoolHullWithOneYBase, MaxPoolHullDLP):
         n_output_constrs: int = 1,
         topk_selector: TopKSelector = TopKSelector.BETA_MIN,
     ) -> ndarray:
-        """Compute multi-neuron constraints for single-output MaxPool DLP."""
+        """Compute multi-neuron constraints for single-output MaxPool DLP.
+
+        :param c: Input constraints. Shape: ``(_, d)``.
+        :param v: Vertices. Shape: ``(_, d)``.
+        :param lb: Lower bounds per dimension.
+        :param ub: Upper bounds per dimension.
+        :param n_output_constrs: Number of output constraints to return.
+        :param topk_selector: Constraint ranking policy.
+        :return: Top-k DLP constraints. Shape: ``(_, d+1)``.
+        """
         c = MaxPoolHullDLP.cal_mn_constrs(c, v, lb, ub)
         return cls._get_topk_constrs(c, n_output_constrs, selector=topk_selector)
 
