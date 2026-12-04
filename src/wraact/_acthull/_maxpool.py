@@ -52,6 +52,8 @@ class _MaxPoolHullCommon(ReLULikeHull):
 
     """
 
+    _supports_singleton_sn_shortcut: ClassVar[bool] = False
+
     _lower_constraints: ClassVar[dict[int, ndarray]] = {}
 
     def cal_constrs(

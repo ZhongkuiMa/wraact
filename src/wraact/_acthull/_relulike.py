@@ -8,7 +8,7 @@ __docformat__ = "restructuredtext"
 __all__ = ["ReLULikeHull"]
 
 from abc import ABC, abstractmethod
-from typing import Literal
+from typing import ClassVar, Literal
 
 import numpy as np
 from numpy import ndarray
@@ -32,6 +32,8 @@ class ReLULikeHull(ActHull, ABC):
         variable order.
     :param dtype_cdd: CDD arithmetic mode: ``"float"`` or ``"fraction"``.
     """
+
+    _supports_singleton_sn_shortcut: ClassVar[bool] = True
 
     def cal_constrs(
         self,

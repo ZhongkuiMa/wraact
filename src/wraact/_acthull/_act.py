@@ -57,6 +57,7 @@ class ActHull(ABC):
     """
 
     _reversed_orders: ClassVar[dict[int, list[int]]] = {}
+    _supports_singleton_sn_shortcut: ClassVar[bool] = False
     """This is a cache for the reversed orders of the input variables. The key is the
     dimension of the input space and the value is the reversed order of the input
     variable indices."""
@@ -209,9 +210,21 @@ class ActHull(ABC):
             c = np.vstack((c, c_l))
         if c_u is not None:
             c = np.vstack((c, c_u))
-        if self._if_cal_mn_constrs:
-            return self._cal_hull_with_mn_constrs(c, lb, ub)
-        return self._cal_hull_with_sn_constrs(lb, ub)
+        if (
+            self._supports_singleton_sn_shortcut
+            and lb is not None
+            and ub is not None
+            and np.array_equal(lb, ub)
+        ):
+            constraints = self._cal_hull_with_sn_constrs(lb, ub)
+        elif self._if_cal_mn_constrs:
+            constraints = self._cal_hull_with_mn_constrs(c, lb, ub)
+        else:
+            constraints = self._cal_hull_with_sn_constrs(lb, ub)
+
+        if not np.all(np.isfinite(constraints)):
+            raise FloatingPointError(f"{type(self).__name__} produced non-finite hull constraints.")
+        return constraints
 
     @staticmethod
     def _build_input_bounds_constraints(bounds: ndarray, is_lower: bool = True) -> ndarray:

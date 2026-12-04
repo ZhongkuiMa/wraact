@@ -86,6 +86,38 @@ def test_one_y_public_hulls_contain_asymmetric_graph(hull_class, activation):
     _assert_contains(constraints, x, activation(x[:, :1]))
 
 
+@pytest.mark.parametrize(("hull_class", "activation"), _ELEMENTWISE_HULLS)
+@pytest.mark.parametrize("point", [-1.0, 0.0, 1.0])
+def test_elementwise_singletons_are_finite_and_exact(hull_class, activation, point):
+    """Require finite equality constraints on every singleton activation graph."""
+    lb = ub = np.array([point], dtype=np.float64)
+    constraints = hull_class().cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
+    x = lb.reshape(1, 1)
+    y = np.asarray(activation(x), dtype=np.float64)
+
+    _assert_contains(constraints, x, y)
+    for offset in (-1e-4, 1e-4):
+        perturbed = np.hstack((x, y + offset))
+        margins = constraints[:, :1] + constraints[:, 1:] @ perturbed.T
+        assert np.min(margins) < -1e-8
+
+
+@pytest.mark.parametrize(("hull_class", "activation"), _ONE_Y_HULLS)
+@pytest.mark.parametrize("point", [-1.0, 0.0, 1.0])
+def test_one_y_fixed_target_is_finite_and_upper_bounded(hull_class, activation, point):
+    """Require a finite exact upper bound when the extended coordinate is fixed."""
+    lb = np.array([point, -1.0], dtype=np.float64)
+    ub = np.array([point, 1.0], dtype=np.float64)
+    constraints = hull_class().cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
+    x = _sample_box(lb, ub)
+    y = np.asarray(activation(x[:, :1]), dtype=np.float64)
+
+    _assert_contains(constraints, x, y)
+    perturbed = np.hstack((x, y + 1e-4))
+    margins = constraints[:, :1] + constraints[:, 1:] @ perturbed.T
+    assert np.min(margins) < -1e-8
+
+
 @pytest.mark.parametrize(
     "hull",
     [

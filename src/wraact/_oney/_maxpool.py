@@ -3,7 +3,7 @@
 __docformat__ = "restructuredtext"
 __all__ = ["MaxPoolHullDLPWithOneY", "MaxPoolHullWithOneY"]
 
-from typing import Literal
+from typing import ClassVar, Literal
 
 import numpy as np
 from numpy import ndarray
@@ -24,6 +24,8 @@ class _MaxPoolHullWithOneYBase(ReLULikeHullWithOneY):
         to retain.
     :param topk_selector: Ranking rule used to select retained constraints.
     """
+
+    _supports_singleton_sn_shortcut: ClassVar[bool] = False
 
     def cal_constrs(
         self,

@@ -49,6 +49,7 @@ class SShapeHull(ActHull, ABC):
 
     _OUTPUT_LOWER_BOUND: ClassVar[float]
     _OUTPUT_UPPER_BOUND: ClassVar[float]
+    _supports_singleton_sn_shortcut: ClassVar[bool] = True
 
     def cal_constrs(
         self,

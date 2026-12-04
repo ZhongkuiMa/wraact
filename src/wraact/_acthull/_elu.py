@@ -50,6 +50,12 @@ class ELUHull(ReLULikeHull):
         for i, (lower, upper) in enumerate(zip(lb, ub, strict=True)):
             x_idx = 1 + i
             y_idx = 1 + d + i
+            if lower == upper:
+                equality_row = np.zeros(2 * d + 1, dtype=np.float64)
+                equality_row[0] = -float(cls._f(lower))
+                equality_row[y_idx] = 1.0
+                rows.extend((equality_row, -equality_row))
+                continue
             if lower >= 0.0:
                 equality_row = np.zeros(2 * d + 1, dtype=np.float64)
                 equality_row[x_idx] = -1.0
@@ -83,8 +89,13 @@ class ELUHull(ReLULikeHull):
     ) -> tuple[ndarray, float | None]:
         temp1, temp2 = [0.0] * idx, [0.0] * (dim - 1)
 
-        yl = cls._f(lb)
-        yu = cls._f(ub)
+        yl = float(cls._f(lb))
+        yu = float(cls._f(ub))
+        if lb == ub:
+            k = float(cls._df(lb))
+            b = float(yl) - k * lb
+            aux_lines = np.asarray([[b, *temp1, k, *temp2, -1.0]], dtype=np.float64)
+            return aux_lines, None
         if lb >= ELU_MAX_AUX_POINT or ub <= ELU_MAX_AUX_POINT:
             k = (yu - yl) / (ub - lb)
             b = yu - k * ub
@@ -101,7 +112,7 @@ class ELUHull(ReLULikeHull):
         # and be returned in left-to-right order: the DLP lifting helper uses
         # the first line for vertices left of ``m`` and the second for vertices
         # right of it.
-        ym = cls._f(m)
+        ym = float(cls._f(m))
         k_left = (ym - yl) / (m - lb)
         b_left = yl - k_left * lb
         k_right = (yu - ym) / (ub - m)

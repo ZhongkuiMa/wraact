@@ -52,6 +52,9 @@ class ReLULikeHullWithOneY(ActHullWithOneY, ReLULikeHull, ABC):
         lb_arr: ndarray = lb  # type: ignore[assignment]
         ub_arr: ndarray = ub  # type: ignore[assignment]
 
+        if lb_arr[0] == ub_arr[0]:
+            return self.cal_sn_constrs(lb_arr, ub_arr), dtype_cdd
+
         if np.min(np.abs(ub_arr - lb_arr)) < MIN_BOUNDS_RANGE_ONEY and len(v) > 2:
             # The input polytope is too small, and we only return the single-neuron
             # constraints.
@@ -99,6 +102,10 @@ class ReLULikeHullWithOneY(ActHullWithOneY, ReLULikeHull, ABC):
         # function.
         l0, u0 = lb[0], ub[0]
         yl0, yu0 = cls._f(l0), cls._f(u0)
+        if l0 == u0:
+            c[0, 0] = float(yu0)
+            c[0, -1] = -1.0
+            return c
         k = (yu0 - yl0) / (u0 - l0)
         c[0, 0] = -u0 * k + yu0
         c[0, 1] = k
