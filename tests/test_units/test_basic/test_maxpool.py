@@ -113,20 +113,6 @@ class TestMaxPoolBasicFunctionality:
         # max(x) <= max(y)
         assert maxpool_np(x) <= maxpool_np(y)
 
-    def test_maxpool_output_bounds(self):
-        """Verify maxpool output is always within input bounds."""
-        np.linspace(-2.0, 2.0, 100)
-
-        # Test 2D maxpool
-        rng = np.random.default_rng()
-        for _ in range(50):
-            x = rng.uniform(-3.0, 3.0, 2)
-            y = maxpool_np(x)
-
-            # Output should be within bounds
-            assert y >= np.min(x)
-            assert y <= np.max(x)
-
     def test_maxpool_piecewise_linear_structure(self):
         """Verify maxpool structure: output equals one of the inputs."""
         # For 2D: max(x, y) should equal either x or y
@@ -187,39 +173,6 @@ class TestMaxPoolSoundnessBasic:
         # Should satisfy all constraints
         assert np.all(constraint_values >= -1e-8), (
             f"Point outside hull. Min constraint: {np.min(constraint_values)}"
-        )
-
-    @pytest.mark.parametrize(
-        ("dim", "lb", "ub"),
-        [
-            pytest.param(2, np.array([-1.0, -1.0]), np.array([1.0, 1.0]), id="2d"),
-            pytest.param(3, np.array([-1.0, -1.0, -1.0]), np.array([1.0, 1.0, 1.0]), id="3d"),
-        ],
-    )
-    def test_soundness_monte_carlo(self, dim, lb, ub, maxpool_hull_class):
-        """Verify soundness with Monte Carlo sampling for MaxPool."""
-        hull = maxpool_hull_class()
-        result = hull.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
-
-        num_samples = 1000
-        rng = np.random.default_rng()
-        samples = rng.uniform(lb, ub, (num_samples, dim))
-
-        violations = 0
-        for x in samples:
-            y = maxpool_np(x)
-            point = np.concatenate([x, [y]])
-
-            b = result[:, 0]
-            A = result[:, 1:]
-            constraint_values = b + A @ point
-
-            if not np.all(constraint_values >= -1e-8):
-                violations += 1
-
-        satisfaction_rate = 100.0 * (num_samples - violations) / num_samples
-        assert satisfaction_rate >= 99.0, (
-            f"Soundness violation: {satisfaction_rate:.2f}% ({violations}/{num_samples})"
         )
 
     def test_maxpool_deterministic(self, maxpool_hull_class):
@@ -307,36 +260,6 @@ class TestMaxPoolSingleNeuronMode:
         assert isinstance(constraints, np.ndarray)
         assert constraints.shape[1] == expected_cols
         assert np.all(np.isfinite(constraints))
-
-    def test_cal_hull_single_neuron_soundness(self, maxpool_hull_class):
-        """Verify soundness of single-neuron constraints with Monte Carlo."""
-        lb = np.array([-1.0, -1.0])
-        ub = np.array([1.0, 1.0])
-
-        hull = maxpool_hull_class(
-            if_cal_single_neuron_constrs=True, if_cal_multi_neuron_constrs=False
-        )
-
-        constraints = hull.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
-
-        # Monte Carlo sampling to verify soundness
-        rng = np.random.default_rng(42)
-        samples = rng.uniform(lb, ub, (1000, 2))
-
-        violations = 0
-        for x in samples:
-            y = maxpool_np(x)
-            point = np.concatenate([x, [y]])
-
-            b = constraints[:, 0]
-            A = constraints[:, 1:]
-            constraint_values = b + A @ point
-
-            if not np.all(constraint_values >= -1e-6):
-                violations += 1
-
-        satisfaction_rate = 100.0 * (1000 - violations) / 1000
-        assert satisfaction_rate >= 95.0
 
     def test_cal_hull_single_neuron_cache_behavior(self, maxpool_hull_class):
         """Test caching behavior in single-neuron mode."""

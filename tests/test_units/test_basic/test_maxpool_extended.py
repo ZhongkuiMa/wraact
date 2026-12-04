@@ -38,40 +38,6 @@ class TestMaxPoolSingleNeuronExtended:
         assert constraints.shape[1] == expected_cols
         assert np.all(np.isfinite(constraints))
 
-    def test_maxpool_single_neuron_soundness_3d(self, maxpool_hull_class):
-        """Verify MaxPool single-neuron soundness in 3D."""
-
-        def maxpool_np(x):
-            return np.max(x)
-
-        hull = maxpool_hull_class(
-            if_cal_single_neuron_constrs=True, if_cal_multi_neuron_constrs=False
-        )
-        lb = np.array([-1.0, -1.0, -1.0])
-        ub = np.array([1.0, 1.0, 1.0])
-
-        constraints = hull.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
-
-        # Random sampling
-        num_samples = 500
-        rng = np.random.default_rng(42)
-        samples = rng.uniform(lb, ub, (num_samples, 3))
-
-        violations = 0
-        for x in samples:
-            y = maxpool_np(x)
-            point = np.concatenate([x, [y]])
-
-            b = constraints[:, 0]
-            a = constraints[:, 1:]
-            constraint_values = b + a @ point
-
-            if not np.all(constraint_values >= -1e-8):
-                violations += 1
-
-        satisfaction_rate = 100.0 * (num_samples - violations) / num_samples
-        assert satisfaction_rate >= 90.0, f"Soundness violation: {satisfaction_rate:.2f}%"
-
     def test_maxpool_single_neuron_deterministic(self, maxpool_hull_class):
         """Test single-neuron constraints are deterministic."""
         lb = np.array([-1.0, -1.0])

@@ -59,13 +59,13 @@ def _assert_contains(constraints: np.ndarray, x: np.ndarray, y: np.ndarray) -> N
 
 
 @pytest.mark.parametrize(("hull_class", "activation"), _ELEMENTWISE_HULLS)
-@pytest.mark.parametrize("mode", ["multi", "single", "double"])
+@pytest.mark.parametrize("mode", ["multi", "single", "combined", "double"])
 def test_elementwise_public_hulls_contain_asymmetric_graph(hull_class, activation, mode):
     """Check all full-output modes on a non-symmetric, mixed-sign box."""
     lb = np.array([-2.0, -0.5, -0.1])
     ub = np.array([0.3, 1.7, 2.5])
     kwargs = {
-        "if_cal_single_neuron_constrs": mode == "single",
+        "if_cal_single_neuron_constrs": mode in {"single", "combined"},
         "if_cal_multi_neuron_constrs": mode != "single",
         "if_use_double_orders": mode == "double",
     }
@@ -119,10 +119,24 @@ def test_maxpool_public_hulls_contain_asymmetric_graph(hull_class):
     _assert_contains(constraints, x, np.max(x, axis=1, keepdims=True))
 
 
+@pytest.mark.parametrize("mode", ["single", "combined"])
+def test_maxpool_constraint_modes_contain_asymmetric_graph(mode):
+    """Check non-default MaxPool constraint modes with zero tolerated violations."""
+    lb = np.array([-3.0, -0.5, 0.2])
+    ub = np.array([0.3, 1.7, 2.5])
+    constraints = MaxPoolHull(
+        if_cal_single_neuron_constrs=True,
+        if_cal_multi_neuron_constrs=mode == "combined",
+    ).cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
+    x = _sample_box(lb, ub)
+
+    _assert_contains(constraints, x, np.max(x, axis=1, keepdims=True))
+
+
 @pytest.mark.parametrize("hull_class", [MaxPoolHullDLP, MaxPoolHullDLPWithOneY])
 def test_maxpool_dlp_hulls_contain_non_negative_graph(hull_class):
-    """Check the DLP surfaces on their required non-negative domain."""
-    lb = np.array([0.2, 0.5, 0.1])
+    """Check that the DLP premise includes exact zero, not only positive inputs."""
+    lb = np.array([0.0, 0.5, 0.0])
     ub = np.array([2.0, 3.0, 1.5])
     constraints = hull_class().cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
     x = _sample_box(lb, ub)

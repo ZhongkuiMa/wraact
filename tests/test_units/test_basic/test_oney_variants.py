@@ -76,40 +76,6 @@ class TestReLUWithOneY:
         # WithOneY should have fewer or equal constraints
         assert oney_result.shape[0] <= full_result.shape[0]
 
-    def test_relu_oney_soundness_2d(self):
-        """Verify ReLUHullWithOneY constraints are satisfied by (x, relu(x_i))."""
-
-        def relu_np(x):
-            return np.maximum(0, x)
-
-        hull = ReLUHullWithOneY()
-        lb = np.array([-1.0, -1.0])
-        ub = np.array([1.0, 1.0])
-
-        result = hull.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
-        assert result is not None
-
-        # Random sampling
-        num_samples = 500
-        rng = np.random.default_rng()
-        samples = rng.uniform(lb, ub, (num_samples, 2))
-
-        violations = 0
-        for x in samples:
-            y_full = relu_np(x)  # Compute all outputs
-            y = y_full[0]  # WithOneY only computes for first output dimension
-            point = np.concatenate([x, [y]])
-
-            b = result[:, 0]
-            a = result[:, 1:]
-            constraint_values = b + a @ point
-
-            if not np.all(constraint_values >= -1e-8):
-                violations += 1
-
-        satisfaction_rate = 100.0 * (num_samples - violations) / num_samples
-        assert satisfaction_rate >= 99.0, f"Soundness violation: {satisfaction_rate:.2f}%"
-
 
 class TestLeakyReLUWithOneY:
     """Tests for LeakyReLUHullWithOneY."""
@@ -229,36 +195,6 @@ class TestTanhWithOneY:
 
         # WithOneY should have fewer or equal constraints
         assert oney_result.shape[0] <= full_result.shape[0]
-
-    def test_tanh_oney_soundness_2d(self):
-        """Verify TanhHullWithOneY constraints are satisfied by (x, tanh(x_i))."""
-        hull = TanhHullWithOneY()
-        lb = np.array([-2.0, -2.0])
-        ub = np.array([2.0, 2.0])
-
-        result = hull.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
-        assert result is not None
-
-        # Random sampling
-        num_samples = 500
-        rng = np.random.default_rng()
-        samples = rng.uniform(lb, ub, (num_samples, 2))
-
-        violations = 0
-        for x in samples:
-            y_full = np.tanh(x)  # Compute all outputs
-            y = y_full[0]  # WithOneY only computes for first output dimension
-            point = np.concatenate([x, [y]])
-
-            b = result[:, 0]
-            a = result[:, 1:]
-            constraint_values = b + a @ point
-
-            if not np.all(constraint_values >= -1e-8):
-                violations += 1
-
-        satisfaction_rate = 100.0 * (num_samples - violations) / num_samples
-        assert satisfaction_rate >= 99.0, f"Soundness violation: {satisfaction_rate:.2f}%"
 
 
 class TestMaxPoolWithOneY:
@@ -442,40 +378,6 @@ class TestWithOneYAdvancedFeatures:
         assert result.shape[1] == 5  # 3 inputs + 1 bias + 1 output
         assert np.all(np.isfinite(result))
 
-    def test_leakyrelu_oney_soundness_3d(self):
-        """Verify LeakyReLU OneY soundness in 3D."""
-
-        def leakyrelu_np(x, negative_slope=0.01):
-            return np.where(x >= 0, x, negative_slope * x)
-
-        hull = LeakyReLUHullWithOneY()
-        lb = np.array([-1.0, -1.0, -1.0])
-        ub = np.array([1.0, 1.0, 1.0])
-
-        result = hull.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
-        assert result is not None
-
-        # Random sampling
-        num_samples = 500
-        rng = np.random.default_rng(42)
-        samples = rng.uniform(lb, ub, (num_samples, 3))
-
-        violations = 0
-        for x in samples:
-            y_full = leakyrelu_np(x)
-            y = y_full[0]
-            point = np.concatenate([x, [y]])
-
-            b = result[:, 0]
-            a = result[:, 1:]
-            constraint_values = b + a @ point
-
-            if not np.all(constraint_values >= -1e-8):
-                violations += 1
-
-        satisfaction_rate = 100.0 * (num_samples - violations) / num_samples
-        assert satisfaction_rate >= 95.0, f"Soundness violation: {satisfaction_rate:.2f}%"
-
     def test_relu_oney_finite_values_large_bounds(self):
         """Test ReLU OneY with larger bounds."""
         hull = ReLUHullWithOneY()
@@ -486,38 +388,3 @@ class TestWithOneYAdvancedFeatures:
         assert result is not None
 
         assert np.all(np.isfinite(result))
-
-    def test_elu_oney_soundness_3d(self):
-        """Verify ELU OneY soundness in 3D."""
-
-        def elu_np(x, alpha=1.0):
-            return np.where(x > 0, x, alpha * (np.exp(x) - 1.0))
-
-        hull = ELUHullWithOneY()
-        lb = np.array([-1.0, -1.0, -1.0])
-        ub = np.array([1.0, 1.0, 1.0])
-
-        result = hull.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
-        assert result is not None
-
-        # Random sampling
-        num_samples = 500
-        rng = np.random.default_rng(42)
-        samples = rng.uniform(lb, ub, (num_samples, 3))
-
-        violations = 0
-        for x in samples:
-            y_full = elu_np(x)
-            y = y_full[0]
-            point = np.concatenate([x, [y]])
-
-            b = result[:, 0]
-            a = result[:, 1:]
-            constraint_values = b + a @ point
-
-            if not np.all(constraint_values >= -1e-8):
-                violations += 1
-
-        satisfaction_rate = 100.0 * (num_samples - violations) / num_samples
-        # ELU OneY less tight, so lower threshold
-        assert satisfaction_rate >= 85.0, f"Soundness violation: {satisfaction_rate:.2f}%"
