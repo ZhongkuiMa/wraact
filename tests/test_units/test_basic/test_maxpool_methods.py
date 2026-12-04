@@ -5,7 +5,12 @@ __docformat__ = "restructuredtext"
 import numpy as np
 import pytest
 
-from wraact import MaxPoolHull, MaxPoolHullDLP, UnsupportedDomainError
+from wraact import (
+    MaxPoolHull,
+    MaxPoolHullDLP,
+    MaxPoolHullDLPWithOneY,
+    UnsupportedDomainError,
+)
 
 
 def test_dlp_rejects_signed_input_polytope() -> None:
@@ -18,6 +23,24 @@ def test_dlp_rejects_signed_input_polytope() -> None:
             input_lower_bounds=lb,
             input_upper_bounds=ub,
         )
+
+
+@pytest.mark.parametrize("hull_type", [MaxPoolHullDLP, MaxPoolHullDLPWithOneY])
+def test_dlp_rejects_negative_input_within_numeric_tolerance(hull_type: type) -> None:
+    """Do not weaken the DLP mathematical premise by a numeric tolerance."""
+    lb = np.array([0.2, 0.2, -2.5e-5])
+    ub = np.array([0.5, 2.0, 0.2])
+
+    with pytest.raises(UnsupportedDomainError, match="requires a non-negative input polytope"):
+        hull_type().cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
+
+
+def test_dlp_checks_domain_before_single_vertex_shortcut() -> None:
+    """A degenerate polytope must not bypass the DLP domain contract."""
+    point = np.array([-1.0, -2.0])
+
+    with pytest.raises(UnsupportedDomainError, match="requires a non-negative input polytope"):
+        MaxPoolHullDLP().cal_hull(input_lower_bounds=point, input_upper_bounds=point)
 
 
 def test_dlp_and_direct_methods_emit_distinct_constraints() -> None:

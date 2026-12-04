@@ -251,16 +251,16 @@ class MaxPoolHullDLP(_MaxPoolHullCommon):
         :param ub: Upper bounds per input dimension.
         :return: MaxPool constraints. Shape: ``(_, d+2)``.
         """
+        coordinate_values = v[:, 1:]
+        if np.any(coordinate_values < 0.0) or (lb is not None and np.any(lb < 0.0)):
+            raise UnsupportedDomainError("MaxPoolHullDLP requires a non-negative input polytope.")
+
         cc = cls._handle_case_of_one_vertex(v)
         if cc is not None:
             return cc
         cc = cls._handle_case_of_one_piece(v)
         if cc is not None:
             return cc
-
-        coordinate_values = v[:, 1:]
-        if np.min(coordinate_values) < -TOLERANCE:
-            raise UnsupportedDomainError("MaxPoolHullDLP requires a non-negative input polytope.")
 
         pieces = cls._construct_dlp(v)
         piece_values = -(pieces[:, :-1] @ v.T)
