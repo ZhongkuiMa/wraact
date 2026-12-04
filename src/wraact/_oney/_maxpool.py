@@ -13,8 +13,8 @@ from wraact._enums import TopKSelector
 from wraact._oney._relulike import ReLULikeHullWithOneY
 
 
-class MaxPoolHullDLPWithOneY(ReLULikeHullWithOneY, MaxPoolHullDLP):
-    """Compute DLP MaxPool constraints for one extended output coordinate.
+class _MaxPoolHullWithOneYBase(ReLULikeHullWithOneY):
+    """Provide shared single-output MaxPool constraint assembly.
 
     Please refer to :class:`ReLULikeHullWithOneY` and :class:`MaxPoolHullDLP`
     for details.
@@ -69,6 +69,10 @@ class MaxPoolHullDLPWithOneY(ReLULikeHullWithOneY, MaxPoolHullDLP):
 
         return c_u
 
+
+class MaxPoolHullDLPWithOneY(_MaxPoolHullWithOneYBase, MaxPoolHullDLP):
+    """Compute DLP MaxPool constraints for one extended output coordinate."""
+
     @classmethod
     def cal_mn_constrs(
         cls,
@@ -79,26 +83,15 @@ class MaxPoolHullDLPWithOneY(ReLULikeHullWithOneY, MaxPoolHullDLP):
         n_output_constrs: int = 1,
         topk_selector: TopKSelector = TopKSelector.BETA_MIN,
     ) -> ndarray:
-        """Compute multi-neuron constraints for single-output MaxPool DLP.
-
-        :param c: Input constraints. Shape: ``_, d``.
-        :param v: Vertices. Shape: ``_, d``.
-        :param lb: Lower bounds per dimension.
-        :param ub: Upper bounds per dimension.
-        :param n_output_constrs: Number of output constraints to return.
-        :param topk_selector: Constraint ranking policy.
-        :return: Top-k multi-neuron constraints. Shape: ``_, d+1``.
-        """
+        """Compute multi-neuron constraints for single-output MaxPool DLP."""
         c = MaxPoolHullDLP.cal_mn_constrs(c, v, lb, ub)
-        c = cls._get_topk_constrs(c, n_output_constrs, selector=topk_selector)
-        return c
+        return cls._get_topk_constrs(c, n_output_constrs, selector=topk_selector)
 
 
-class MaxPoolHullWithOneY(MaxPoolHullDLPWithOneY, MaxPoolHull):
+class MaxPoolHullWithOneY(_MaxPoolHullWithOneYBase, MaxPoolHull):
     """Compute exact MaxPool constraints for one extended output coordinate.
 
-    Please refer to :class:`MaxPoolHullDLPWithOneY` and :class:`MaxPoolHull`
-    for details.
+    Please refer to :class:`ReLULikeHullWithOneY` and :class:`MaxPoolHull` for details.
 
     :param dtype_cdd: CDD arithmetic mode: ``"float"`` or ``"fraction"``.
     :param n_output_constraints: Maximum number of ranked output constraints

@@ -9,8 +9,26 @@ from wraact import (
     MaxPoolHull,
     MaxPoolHullDLP,
     MaxPoolHullDLPWithOneY,
+    MaxPoolHullWithOneY,
     UnsupportedDomainError,
 )
+
+
+def test_exact_and_dlp_one_y_are_sibling_public_methods() -> None:
+    """Exact OneY must not satisfy the DLP method identity contract."""
+    assert not isinstance(MaxPoolHullWithOneY(), MaxPoolHullDLPWithOneY)
+
+
+def test_exact_and_dlp_one_y_emit_distinct_constraints() -> None:
+    """The sibling public methods must retain distinct observable geometry."""
+    lb = np.array([0.2, 0.5, 0.1])
+    ub = np.array([2.0, 3.0, 1.5])
+
+    dlp = MaxPoolHullDLPWithOneY().cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
+    direct = MaxPoolHullWithOneY().cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
+
+    assert dlp.shape == direct.shape
+    assert not np.allclose(dlp, direct)
 
 
 def test_dlp_rejects_signed_input_polytope() -> None:
