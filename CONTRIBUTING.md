@@ -23,15 +23,19 @@ Install system libraries (pycddlib 3.x depends on cddlib + GMP):
 
 ```bash
 cd wraact
-pip install -e ".[dev]"
-pre-commit install
+python -m pip install -e ".[dev]"
+python -m pre_commit install
 ```
+
+In a POVA fleet checkout, activate the root-managed environment and run
+`../install-editable.sh` from the repository root instead. Do not replace its
+generated hook with a bare `pre-commit install`.
 
 ## Checks
 
 ```bash
-pre-commit run --all-files  # lint, format, type-check
-pytest tests/ -v            # tests
+python -m pre_commit run --all-files  # lint, format, type-check
+python -m pytest tests/ -v            # tests
 ```
 
 ## Workflow
