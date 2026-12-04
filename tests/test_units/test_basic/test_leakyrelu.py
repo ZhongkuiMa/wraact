@@ -42,6 +42,22 @@ def leakyrelu_np(x, negative_slope=0.01):
     return np.where(x >= 0, x, negative_slope * x)
 
 
+def test_single_neuron_constraints_fix_stable_leakyrelu_coordinates() -> None:
+    """Mixed stable and crossing coordinates are accepted and remain exact."""
+    lb = np.array([0.5, -2.0, -1.0])
+    ub = np.array([2.0, -0.5, 1.0])
+    constraints = LeakyReLUHull.cal_sn_constrs(lb, ub)
+    x = np.array([1.0, -1.0, 0.25])
+    y = leakyrelu_np(x)
+
+    assert np.min(constraints[:, 0] + constraints[:, 1:] @ np.concatenate((x, y))) >= -1e-8
+    for idx in (0, 1):
+        wrong_y = y.copy()
+        wrong_y[idx] += 0.1
+        point = np.concatenate((x, wrong_y))
+        assert np.min(constraints[:, 0] + constraints[:, 1:] @ point) < -1e-8
+
+
 class TestLeakyReLUSoundness(BaseSoundnessTest):
     """Soundness tests for LeakyReLUHull.
 

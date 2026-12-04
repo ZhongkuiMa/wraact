@@ -45,51 +45,37 @@ class ELUHull(ReLULikeHull):
         :param ub:
         :return:
         """
-        if np.any(lb >= 0) or np.any(ub <= 0):
-            raise ValueError(
-                "The lower bounds should be negative and the upper bounds should be "
-                "positive because we only handle the non-trivial cases for ELU."
-            )
-
         d = lb.shape[0]
-        s = (d, 2 * d + 1)
-        cu = np.zeros(s, dtype=np.float64)
-        cl1 = np.zeros(s, dtype=np.float64)
-        cl2 = np.zeros(s, dtype=np.float64)
-        cl3 = np.zeros(s, dtype=np.float64)
+        rows: list[ndarray] = []
+        for i, (lower, upper) in enumerate(zip(lb, ub, strict=True)):
+            x_idx = 1 + i
+            y_idx = 1 + d + i
+            if lower >= 0.0:
+                equality_row = np.zeros(2 * d + 1, dtype=np.float64)
+                equality_row[x_idx] = -1.0
+                equality_row[y_idx] = 1.0
+                rows.extend((equality_row, -equality_row))
+                continue
 
-        idx_r = np.arange(d)  # The index of the rows
-        idx_x = np.arange(1, d + 1)  # The index of the input variables
-        idx_y = np.arange(d + 1, 2 * d + 1)  # The index of the output variables
+            y_lower = float(cls._f(lower))
+            y_upper = float(cls._f(upper))
+            upper_row = np.zeros(2 * d + 1, dtype=np.float64)
+            upper_row[0] = -lower * (y_upper - y_lower)
+            upper_row[x_idx] = y_upper - y_lower
+            upper_row[y_idx] = lower - upper
+            rows.append(upper_row)
 
-        # For the upper faces.
-        # The output constraints have the form of
-        # -(yu - yl)*lb + (yu - yl)*x - (ub-lb)*y >= 0
-        yu, yl = cls._f(ub), cls._f(lb)
-        cu[:, 0] = -lb * (yu - yl)
-        cu[idx_r, idx_x] = yu - yl
-        cu[idx_r, idx_y] = lb - ub
+            tangent_points = (lower, upper) if upper <= 0.0 else (lower, 0.0)
+            for point in tangent_points:
+                slope = float(cls._df(point))
+                value = float(cls._f(point))
+                lower_row = np.zeros(2 * d + 1, dtype=np.float64)
+                lower_row[0] = slope * point - value
+                lower_row[x_idx] = -slope
+                lower_row[y_idx] = 1.0
+                rows.append(lower_row)
 
-        # For the lower faces.
-        # y >= f'(lb)(x-lb) + f(lb)  <=>  (kl*lb - yl) + (-kl)*x + y >= 0
-        kl = cls._df(lb)
-        yl = cls._f(lb)
-        cl1[:, 0] = kl * lb - yl
-        cl1[idx_r, idx_y] = 1.0
-        cl1[idx_r, idx_x] = -kl
-        # y - x >= 0
-        cl2[idx_r, idx_y] = 1.0
-        cl2[idx_r, idx_x] = -1.0
-        # y >= f'(m)(x-m) + f(m)  <=>  (km*m - ym) + (-km)*x + y >= 0
-        m = (lb + ub) / 2.0
-        km = cls._df(m)
-        ym = cls._f(m)
-        cl3[:, 0] = km * m - ym
-        cl3[idx_r, idx_y] = 1.0
-        cl3[idx_r, idx_x] = -km
-
-        c = np.vstack((cu, cl1, cl2, cl3))
-        return c
+        return np.asarray(rows)
 
     @classmethod
     def _construct_dlp(

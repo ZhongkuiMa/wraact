@@ -42,6 +42,25 @@ def elu_np(x):
     return np.where(x > 0, x, np.exp(x) - 1.0)
 
 
+def test_single_neuron_constraints_support_stable_elu_coordinates() -> None:
+    """Positive stable coordinates are exact and negative ones stay enclosed."""
+    lb = np.array([0.5, -2.0, -1.0])
+    ub = np.array([2.0, -0.5, 1.0])
+    constraints = ELUHull.cal_sn_constrs(lb, ub)
+    samples = np.array([[1.0, -1.0, -0.5], [1.5, -0.75, 0.5]])
+
+    for x in samples:
+        y = elu_np(x)
+        point = np.concatenate((x, y))
+        assert np.min(constraints[:, 0] + constraints[:, 1:] @ point) >= -1e-8
+
+    x = samples[0]
+    wrong_y = elu_np(x)
+    wrong_y[0] += 0.1
+    point = np.concatenate((x, wrong_y))
+    assert np.min(constraints[:, 0] + constraints[:, 1:] @ point) < -1e-8
+
+
 class TestELUSoundness(BaseSoundnessTest):
     """Soundness tests for ELUHull.
 

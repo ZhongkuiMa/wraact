@@ -45,6 +45,22 @@ import numpy as np
 import pytest
 
 from tests.conftest import generate_feasible_random_polytope, generate_random_polytope_constraints
+from wraact._acthull import ReLUHull
+
+
+def test_single_neuron_constraints_fix_stable_relu_coordinates() -> None:
+    """Stable coordinates are equalities even beside an unstable coordinate."""
+    lb = np.array([0.5, -2.0, -1.0])
+    ub = np.array([2.0, -0.5, 1.0])
+    constraints = ReLUHull.cal_sn_constrs(lb, ub)
+    x = np.array([1.0, -1.0, 0.25])
+    y = np.maximum(x, 0.0)
+
+    for idx in (0, 1):
+        wrong_y = y.copy()
+        wrong_y[idx] += 0.1
+        point = np.concatenate((x, wrong_y))
+        assert np.min(constraints[:, 0] + constraints[:, 1:] @ point) < -1e-8
 
 
 class TestReLUHullBasic:

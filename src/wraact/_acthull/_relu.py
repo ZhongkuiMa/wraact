@@ -49,55 +49,33 @@ class ReLUHull(ReLULikeHull):
         :return: The single-neuron constraints of the function hull.
         """
         d = lb.shape[0]
-        cc = np.empty((0, 2 * d + 1), dtype=np.float64)
+        rows: list[ndarray] = []
+        for i, (lower, upper) in enumerate(zip(lb, ub, strict=True)):
+            x_idx = 1 + i
+            y_idx = 1 + d + i
+            if lower >= 0.0:
+                lower_row = np.zeros(2 * d + 1, dtype=np.float64)
+                lower_row[x_idx] = -1.0
+                lower_row[y_idx] = 1.0
+                rows.extend((lower_row, -lower_row))
+            elif upper <= 0.0:
+                lower_row = np.zeros(2 * d + 1, dtype=np.float64)
+                lower_row[y_idx] = 1.0
+                rows.extend((lower_row, -lower_row))
+            else:
+                upper_row = np.zeros(2 * d + 1, dtype=np.float64)
+                upper_row[0] = -upper * lower
+                upper_row[x_idx] = upper
+                upper_row[y_idx] = -(upper - lower)
 
-        # Determine which dimensions are trivial (ReLU is linear).
-        # all-positive -> y = x; all-negative -> y = 0;
-        # crossing zero -> triangle relaxation.
-        fully_positive = lb >= 0
-        fully_negative = ub <= 0
-        crossing = ~(fully_positive | fully_negative)
+                nonnegative_row = np.zeros(2 * d + 1, dtype=np.float64)
+                nonnegative_row[y_idx] = 1.0
+                identity_row = np.zeros(2 * d + 1, dtype=np.float64)
+                identity_row[x_idx] = -1.0
+                identity_row[y_idx] = 1.0
+                rows.extend((upper_row, nonnegative_row, identity_row))
 
-        if not np.any(crossing):
-            # All dimensions are trivial: return identity / zero constraints.
-            for i in range(d):
-                row = np.zeros(2 * d + 1, dtype=np.float64)
-                if fully_positive[i]:
-                    row[1 + i] = -1.0  # -x_i + y >= 0
-                    row[1 + d + i] = 1.0
-                else:
-                    row[1 + d + i] = 1.0  # y >= 0
-                cc = np.vstack((cc, row))
-            return cc
-
-        c = np.zeros((int(np.sum(crossing)), 2 * d + 1), dtype=np.float64)
-        cross_idxs = np.where(crossing)[0]
-
-        # For the upper faces across crossing dimensions.
-        c[:, 0] = -ub[cross_idxs] * lb[cross_idxs]
-        c[:, 1 + cross_idxs] = np.diag(ub[cross_idxs])
-        c[:, 1 + d + cross_idxs] = np.diag(-(ub[cross_idxs] - lb[cross_idxs]))
-
-        cc = np.vstack((cc, c))
-
-        # For the lower faces (shared across all dimensions).
-        if cls._lower_constraints.get(d) is None:
-            c_l1 = np.zeros((d, 2 * d + 1), dtype=np.float64)
-            c_l1[np.arange(d), 1 + d + np.arange(d)] = 1.0  # y >= 0
-
-            c_l2 = np.zeros((d, 2 * d + 1), dtype=np.float64)
-            c_l2[np.arange(d), 1 + np.arange(d)] = -1.0  # y >= x
-            c_l2[np.arange(d), 1 + d + np.arange(d)] = 1.0
-
-            cl = np.vstack((c_l1, c_l2))
-            cl.flags.writeable = False
-            cls._lower_constraints[d] = cl
-        else:
-            cl = cls._lower_constraints[d]
-
-        cc = np.vstack((cc, cl))
-
-        return cc
+        return np.asarray(rows)
 
     @classmethod
     def cal_mn_constrs(

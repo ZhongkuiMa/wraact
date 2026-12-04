@@ -49,49 +49,32 @@ class LeakyReLUHull(ReLULikeHull):
         :param ub: The upper bounds of the input variables.
         :return: The single-neuron constraints of the function hull.
         """
-        if np.any(lb >= 0) or np.any(ub <= 0):
-            raise ValueError(
-                "The lower bounds should be negative and the upper bounds should be "
-                "positive because we only handle the non-trivial cases for LeakyReLU."
-            )
-
         d = lb.shape[0]
-        c = np.zeros((d, 2 * d + 1), dtype=np.float64)
+        rows: list[ndarray] = []
+        for i, (lower, upper) in enumerate(zip(lb, ub, strict=True)):
+            x_idx = 1 + i
+            y_idx = 1 + d + i
+            if lower >= 0.0 or upper <= 0.0:
+                slope = 1.0 if lower >= 0.0 else LEAKY_RELU_ALPHA
+                equality_row = np.zeros(2 * d + 1, dtype=np.float64)
+                equality_row[x_idx] = -slope
+                equality_row[y_idx] = 1.0
+                rows.extend((equality_row, -equality_row))
+            else:
+                upper_row = np.zeros(2 * d + 1, dtype=np.float64)
+                upper_row[0] = (LEAKY_RELU_ALPHA - 1.0) * lower * upper
+                upper_row[x_idx] = upper - LEAKY_RELU_ALPHA * lower
+                upper_row[y_idx] = -(upper - lower)
 
-        idx_r = np.arange(d)  # The index of the rows
-        idx_x = np.arange(1, d + 1)  # The index of the input variables
-        idx_y = np.arange(d + 1, 2 * d + 1)  # The index of the output variables
+                leaky_row = np.zeros(2 * d + 1, dtype=np.float64)
+                leaky_row[x_idx] = -LEAKY_RELU_ALPHA
+                leaky_row[y_idx] = 1.0
+                identity_row = np.zeros(2 * d + 1, dtype=np.float64)
+                identity_row[x_idx] = -1.0
+                identity_row[y_idx] = 1.0
+                rows.extend((upper_row, leaky_row, identity_row))
 
-        # For the upper faces.
-        # The output constraints have the form of
-        # (alpha - 1) * lb * ub + (ub - alpha * lb) * x
-        # - (ub - lb) * y >= 0.
-
-        c[:, 0] = (LEAKY_RELU_ALPHA - 1.0) * lb * ub
-        c[idx_r, idx_x] = ub - LEAKY_RELU_ALPHA * lb
-        c[idx_r, idx_y] = -(ub - lb)
-
-        # For the lower faces.
-        if cls._lower_constraints.get(d) is None:
-            # The output constraints have the form of y >= alpha * x
-            cu1 = np.zeros((d, 2 * d + 1), dtype=np.float64)
-            cu1[idx_r, idx_x] = -LEAKY_RELU_ALPHA
-            cu1[idx_r, idx_y] = 1.0
-
-            # The output constraints have the form of y >= u.
-            cu2 = np.zeros((d, 2 * d + 1), dtype=np.float64)
-            cu2[idx_r, idx_x] = -1.0
-            cu2[idx_r, idx_y] = 1.0
-
-            cu = np.vstack((cu1, cu2))
-            cu.flags.writeable = False
-            cls._lower_constraints[d] = cu
-        else:
-            cu = cls._lower_constraints[d]
-
-        c = np.vstack((c, cu))
-
-        return c
+        return np.asarray(rows)
 
     @classmethod
     def _construct_dlp(
