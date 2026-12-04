@@ -3,8 +3,6 @@
 __docformat__ = "restructuredtext"
 __all__ = ["LeakyReLUHull"]
 
-from typing import ClassVar
-
 import numpy as np
 from numpy import ndarray
 
@@ -24,8 +22,6 @@ class LeakyReLUHull(ReLULikeHull):
         variable order.
     :param dtype_cdd: CDD arithmetic mode: ``"float"`` or ``"fraction"``.
     """
-
-    _lower_constraints: ClassVar[dict[int, ndarray]] = {}
 
     @classmethod
     def cal_sn_constrs(

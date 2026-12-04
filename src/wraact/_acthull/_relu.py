@@ -3,8 +3,6 @@
 __docformat__ = "restructuredtext"
 __all__ = ["ReLUHull"]
 
-from typing import ClassVar
-
 import numpy as np
 from numpy import ndarray
 
@@ -29,8 +27,6 @@ class ReLUHull(ReLULikeHull):
         considering high efficiency and accuracy based on the two linear pieces (
         :math:`y=x` and :math:`y=0`) of ReLU.
     """
-
-    _lower_constraints: ClassVar[dict[int, ndarray]] = {}
 
     @classmethod
     def cal_sn_constrs(
@@ -142,18 +138,6 @@ class ReLUHull(ReLULikeHull):
             beta2.fill(0.0)
 
         return c
-
-    @classmethod
-    def _cal_mn_constrs_with_one_y(
-        cls,
-        idx: int,
-        c: ndarray,
-        v: ndarray,
-        dlp_lines: ndarray,
-        dlp_point: float,
-        is_convex: bool,
-    ) -> tuple[ndarray, ndarray]:
-        raise RuntimeError("The method should not be called.")
 
     @classmethod
     def _construct_dlp(cls, *args, **kwargs):
