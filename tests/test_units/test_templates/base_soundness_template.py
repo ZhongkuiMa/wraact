@@ -79,10 +79,7 @@ class BaseSoundnessTest:
         ub = np.array([1.0, 1.0])
 
         hull = hull_class_to_test()
-        try:
-            hull_constraints = hull.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
-        except (ValueError, RuntimeError, TypeError):
-            pytest.skip("Hull calculation failed")
+        hull_constraints = hull.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
 
         # Generate random points in input domain
         num_samples = monte_carlo_samples
@@ -111,10 +108,7 @@ class BaseSoundnessTest:
         ub = np.array([1.0, 1.0, 1.0])
 
         hull = hull_class_to_test()
-        try:
-            hull_constraints = hull.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
-        except (ValueError, RuntimeError, TypeError):
-            pytest.skip("Hull calculation failed")
+        hull_constraints = hull.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
 
         # Sample points from input polytope
         num_samples = 1000
@@ -142,10 +136,7 @@ class BaseSoundnessTest:
         ub = np.array([1.0, 1.0, 1.0, 1.0])
 
         hull = hull_class_to_test()
-        try:
-            hull_constraints = hull.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
-        except (ValueError, RuntimeError, TypeError):
-            pytest.skip("Hull calculation failed")
+        hull_constraints = hull.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
 
         # Sample points from input polytope
         num_samples = 500
@@ -176,10 +167,7 @@ class BaseSoundnessTest:
         ub = np.array([2.0, 2.0])
 
         hull = hull_class_to_test()
-        try:
-            hull_constraints = hull.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
-        except (ValueError, RuntimeError, TypeError):
-            pytest.skip("Hull calculation failed")
+        hull_constraints = hull.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
 
         # Sample random points
         num_samples = 500
@@ -206,10 +194,7 @@ class BaseSoundnessTest:
         ub = np.array([1.0, 1.0])
 
         hull = hull_class_to_test()
-        try:
-            hull_constraints = hull.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
-        except (ValueError, RuntimeError, TypeError):
-            pytest.skip("Hull calculation failed")
+        hull_constraints = hull.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
 
         # Sample points and verify all are inside
         rng = np.random.default_rng(0)
@@ -235,11 +220,8 @@ class BaseSoundnessTest:
         # Compute hull multiple times
         results = []
         for _ in range(3):
-            try:
-                result = hull.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
-                results.append(result)
-            except (ValueError, RuntimeError, TypeError):
-                pytest.skip("Hull calculation failed")
+            result = hull.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
+            results.append(result)
 
         # All three results should be identical
         for i in range(1, len(results)):
@@ -257,10 +239,7 @@ class BaseSoundnessTest:
 
         # Compute hull multiple times and verify soundness each time
         for iteration in range(3):
-            try:
-                hull_constraints = hull.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
-            except (ValueError, RuntimeError, TypeError):
-                pytest.skip("Hull calculation failed")
+            hull_constraints = hull.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
 
             # Test soundness with random samples
             samples = rng.uniform(lb, ub, (100, 2))
