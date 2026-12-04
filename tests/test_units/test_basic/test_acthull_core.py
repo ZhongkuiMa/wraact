@@ -10,7 +10,27 @@ This module tests core ActHull functionality and edge cases:
 
 __docformat__ = "restructuredtext"
 
+from unittest.mock import patch
+
 import numpy as np
+import pytest
+
+from wraact._acthull import ActHull
+
+
+def test_numeric_failure_does_not_write_caller_data() -> None:
+    """Failure reporting must remain side-effect free by default."""
+    with (
+        patch("pathlib.Path.open", side_effect=AssertionError("unexpected diagnostic write")),
+        pytest.raises(RuntimeError, match="failed after numeric fallback"),
+    ):
+        ActHull._record_and_raise_exception(
+            ValueError("invalid polytope"),
+            np.array([[1.0, 2.0]]),
+            np.array([[1.0, 0.0]]),
+            np.array([0.0]),
+            np.array([1.0]),
+        )
 
 
 class TestActHullBoundsHandling:

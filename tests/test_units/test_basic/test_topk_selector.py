@@ -105,10 +105,14 @@ class TestGetTopKConstrs:
 
     def test_random_returns_topk(self):
         c = _make_constrs(10, 3)
-        out = ActHullWithOneY._get_topk_constrs(
+        out_first = ActHullWithOneY._get_topk_constrs(
             c, topk=3, is_min=True, selector=TopKSelector.RANDOM
         )
-        assert out.shape[0] == 3
+        out_second = ActHullWithOneY._get_topk_constrs(
+            c, topk=3, is_min=True, selector=TopKSelector.RANDOM
+        )
+        assert out_first.shape[0] == 3
+        np.testing.assert_array_equal(out_first, out_second)
 
     def test_empty_after_filter(self):
         c = np.zeros((5, 5))  # all beta = 0; filter drops everything.

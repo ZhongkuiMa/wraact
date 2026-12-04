@@ -86,7 +86,7 @@ class BaseSoundnessTest:
 
         # Generate random points in input domain
         num_samples = monte_carlo_samples
-        rng = np.random.default_rng()
+        rng = np.random.default_rng(0)
         samples = rng.uniform(lb, ub, (num_samples, 2))
 
         # For each sample, compute (x, f(x)) and check constraints
@@ -103,13 +103,7 @@ class BaseSoundnessTest:
             if not np.all(constraint_values >= -tolerance):
                 violations += 1
 
-        # Calculate satisfaction rate
-        satisfaction_rate = 100.0 * (num_samples - violations) / num_samples
-
-        # Assert soundness
-        assert satisfaction_rate >= 99.9, (
-            f"Soundness violation: {satisfaction_rate:.2f}% ({violations}/{num_samples})"
-        )
+        assert violations == 0, f"Soundness violations: {violations}/{num_samples}"
 
     def test_soundness_3d_box_monte_carlo(self, activation_fn, hull_class_to_test, tolerance):
         """Verify soundness on 3D box polytope."""
@@ -124,7 +118,7 @@ class BaseSoundnessTest:
 
         # Sample points from input polytope
         num_samples = 1000
-        rng = np.random.default_rng()
+        rng = np.random.default_rng(0)
         samples = rng.uniform(lb, ub, (num_samples, 3))
 
         violations = 0
@@ -140,12 +134,7 @@ class BaseSoundnessTest:
                 violations += 1
 
         actual_samples = len(samples)
-        satisfaction_rate = (
-            100.0 * (actual_samples - violations) / actual_samples if actual_samples > 0 else 0
-        )
-        assert satisfaction_rate >= 99.0, (
-            f"Soundness violation: {satisfaction_rate:.2f}% ({violations}/{actual_samples})"
-        )
+        assert violations == 0, f"Soundness violations: {violations}/{actual_samples}"
 
     def test_soundness_4d_box_monte_carlo(self, activation_fn, hull_class_to_test, tolerance):
         """Verify soundness on 4D box polytope."""
@@ -160,7 +149,7 @@ class BaseSoundnessTest:
 
         # Sample points from input polytope
         num_samples = 500
-        rng = np.random.default_rng()
+        rng = np.random.default_rng(0)
         samples = rng.uniform(lb, ub, (num_samples, 4))
 
         violations = 0
@@ -176,12 +165,7 @@ class BaseSoundnessTest:
                 violations += 1
 
         actual_samples = len(samples)
-        satisfaction_rate = (
-            100.0 * (actual_samples - violations) / actual_samples if actual_samples > 0 else 0
-        )
-        assert satisfaction_rate >= 99.0, (
-            f"Soundness violation: {satisfaction_rate:.2f}% ({violations}/{actual_samples})"
-        )
+        assert violations == 0, f"Soundness violations: {violations}/{actual_samples}"
 
     @pytest.mark.parametrize("seed", [100, 200, 300])
     def test_soundness_random_seeds(self, activation_fn, hull_class_to_test, tolerance, seed):
@@ -214,12 +198,7 @@ class BaseSoundnessTest:
                 violations += 1
 
         actual_samples = len(samples)
-        satisfaction_rate = (
-            100.0 * (actual_samples - violations) / actual_samples if actual_samples > 0 else 0
-        )
-        assert satisfaction_rate >= 99.0, (
-            f"Seed {seed}: Soundness violation: {satisfaction_rate:.2f}% ({violations}/{actual_samples})"
-        )
+        assert violations == 0, f"Seed {seed}: soundness violations: {violations}/{actual_samples}"
 
     def test_hull_contains_actual_outputs(self, activation_fn, hull_class_to_test):
         """Verify hull contains actual function outputs (sanity check)."""
@@ -233,7 +212,7 @@ class BaseSoundnessTest:
             pytest.skip("Hull calculation failed")
 
         # Sample points and verify all are inside
-        rng = np.random.default_rng()
+        rng = np.random.default_rng(0)
         samples = rng.uniform(lb, ub, (100, 2))
 
         for x in samples:
@@ -274,7 +253,7 @@ class BaseSoundnessTest:
         ub = np.array([1.0, 1.0])
 
         hull = hull_class_to_test()
-        rng = np.random.default_rng()
+        rng = np.random.default_rng(0)
 
         # Compute hull multiple times and verify soundness each time
         for iteration in range(3):
@@ -299,9 +278,6 @@ class BaseSoundnessTest:
                     violations += 1
 
             actual_samples = len(samples)
-            satisfaction_rate = (
-                100.0 * (actual_samples - violations) / actual_samples if actual_samples > 0 else 0
-            )
-            assert satisfaction_rate >= 99.0, (
-                f"Iteration {iteration}: Soundness violated ({satisfaction_rate:.2f}%) ({violations}/{actual_samples})"
+            assert violations == 0, (
+                f"Iteration {iteration}: soundness violations: {violations}/{actual_samples}"
             )

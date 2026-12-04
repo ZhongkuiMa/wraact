@@ -168,6 +168,6 @@ class ActHullWithOneY(ActHull, ABC):
         if selector == TopKSelector.FIRST:
             return c[: min(topk, c.shape[0])]
         if selector == TopKSelector.RANDOM:
-            picked = np.random.default_rng().permutation(c.shape[0])[:topk]
+            picked = np.random.default_rng(0).permutation(c.shape[0])[:topk]
             return c[picked]
         raise ValueError(f"unknown topk selector {selector}")

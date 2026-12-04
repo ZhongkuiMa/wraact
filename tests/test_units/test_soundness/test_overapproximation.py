@@ -6,7 +6,7 @@ input constraints must satisfy all output constraints.
 
 Key Tests:
 ==========
-- Soundness: 100% (or >99.9%) of sampled points satisfy constraints
+- Soundness: every sampled graph point satisfies every constraint
 - Tightness: Measure precision of over-approximation
 - Consistency: Hull properties preserved across multiple calls
 """
@@ -49,8 +49,7 @@ class TestReLUSoundness:
             if not np.all(constraint_values >= -1e-8):
                 violations += 1
 
-        satisfaction_rate = 100.0 * (num_samples - violations) / num_samples
-        assert satisfaction_rate >= 99.9, f"ReLU soundness: {satisfaction_rate:.2f}%"
+        assert violations == 0, f"ReLU soundness violations: {violations}/{num_samples}"
 
     def test_relu_soundness_mixed_signs(self):
         """Test ReLU on region with both positive and negative inputs."""
@@ -83,15 +82,13 @@ class TestSigmoidSoundness:
     """Test soundness of Sigmoid hull over-approximation."""
 
     @pytest.mark.parametrize(
-        ("lb", "ub", "num_samples", "threshold"),
+        ("lb", "ub", "num_samples"),
         [
-            pytest.param(np.array([-2.0, -2.0]), np.array([2.0, 2.0]), 1000, 99.9, id="2d"),
-            pytest.param(
-                np.array([-2.0, -2.0, -2.0]), np.array([2.0, 2.0, 2.0]), 500, 99.0, id="3d"
-            ),
+            pytest.param(np.array([-2.0, -2.0]), np.array([2.0, 2.0]), 1000, id="2d"),
+            pytest.param(np.array([-2.0, -2.0, -2.0]), np.array([2.0, 2.0, 2.0]), 500, id="3d"),
         ],
     )
-    def test_sigmoid_soundness(self, lb, ub, num_samples, threshold):
+    def test_sigmoid_soundness(self, lb, ub, num_samples):
         """Verify Sigmoid hull contains all sigmoid outputs on polytope."""
         hull = SigmoidHull()
         result = hull.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
@@ -112,9 +109,8 @@ class TestSigmoidSoundness:
             if not np.all(constraint_values >= -1e-8):
                 violations += 1
 
-        satisfaction_rate = 100.0 * (num_samples - violations) / num_samples
-        assert satisfaction_rate >= threshold, (
-            f"Sigmoid soundness ({lb.shape[0]}d): {satisfaction_rate:.2f}%"
+        assert violations == 0, (
+            f"Sigmoid soundness violations ({lb.shape[0]}d): {violations}/{num_samples}"
         )
 
 
@@ -146,8 +142,7 @@ class TestTanhSoundness:
             if not np.all(constraint_values >= -1e-8):
                 violations += 1
 
-        satisfaction_rate = 100.0 * (num_samples - violations) / num_samples
-        assert satisfaction_rate >= 99.9, f"Tanh soundness: {satisfaction_rate:.2f}%"
+        assert violations == 0, f"Tanh soundness violations: {violations}/{num_samples}"
 
 
 class TestLeakyReLUSoundness:
@@ -178,8 +173,7 @@ class TestLeakyReLUSoundness:
             if not np.all(constraint_values >= -1e-8):
                 violations += 1
 
-        satisfaction_rate = 100.0 * (num_samples - violations) / num_samples
-        assert satisfaction_rate >= 99.9, f"LeakyReLU soundness: {satisfaction_rate:.2f}%"
+        assert violations == 0, f"LeakyReLU soundness violations: {violations}/{num_samples}"
 
 
 class TestELUSoundness:
@@ -210,8 +204,7 @@ class TestELUSoundness:
             if not np.all(constraint_values >= -1e-8):
                 violations += 1
 
-        satisfaction_rate = 100.0 * (num_samples - violations) / num_samples
-        assert satisfaction_rate >= 99.9, f"ELU soundness: {satisfaction_rate:.2f}%"
+        assert violations == 0, f"ELU soundness violations: {violations}/{num_samples}"
 
 
 class TestMaxPoolSoundness:
@@ -242,8 +235,7 @@ class TestMaxPoolSoundness:
             if not np.all(constraint_values >= -1e-8):
                 violations += 1
 
-        satisfaction_rate = 100.0 * (num_samples - violations) / num_samples
-        assert satisfaction_rate >= 99.0, f"MaxPool soundness: {satisfaction_rate:.2f}%"
+        assert violations == 0, f"MaxPool soundness violations: {violations}/{num_samples}"
 
 
 class TestSoundnessConsistency:
@@ -282,8 +274,7 @@ class TestSoundnessConsistency:
                 if not np.all(constraint_values >= -1e-8):
                     violations += 1
 
-            satisfaction_rate = 100.0 * (100 - violations) / 100
-            assert satisfaction_rate >= 99.0, f"Consistency violation: {satisfaction_rate:.2f}%"
+            assert violations == 0, f"Consistency violations: {violations}/100"
 
 
 class TestHullTightness:

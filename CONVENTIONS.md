@@ -70,7 +70,7 @@ Mathematical single-letter names (`c`, `v`, `l`, `u`, `k`) permitted in `src/wra
   arrays and invalid API combinations raise `ValueError`.
 - A valid polytope outside a method's mathematical precondition raises
   `UnsupportedDomainError`.
-- `_record_and_raise_exception`: writes to `.temp/acthull_{timestamp}.log` then raises `RuntimeError`.
+- `_record_and_raise_exception`: raises a chained `RuntimeError`; it never persists caller constraints or vertices.
 - Validate early: `_check_inputs`, `_check_input_bounds`, `_check_input_constrs`.
 - `DEBUG=True` skips catch logic, surfaces raw errors.
 - Catch specific types: `cdd.Error, RuntimeError, ArithmeticError, ValueError, NotConvergedError`.
@@ -116,6 +116,6 @@ Mathematical single-letter names (`c`, `v`, `l`, `u`, `k`) permitted in `src/wra
 - Fixtures in `conftest.py`; no `_helpers.py` files.
 - `@pytest.mark.parametrize` for 3+ cases.
 - Deterministic RNG: `np.random.default_rng(seed)` with fixed seeds.
-- Soundness: sample points uniformly, check `b + A @ point >= -tolerance`, ≥99.9%.
+- Soundness: sample points uniformly, check `b + A @ point >= -tolerance`, and require zero violations.
 - `pytest.raises(ExceptionType, match=r"regex")` with `match`.
 - Test via public API (`cal_hull()`) primarily.

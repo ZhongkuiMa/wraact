@@ -3,11 +3,8 @@
 __docformat__ = "restructuredtext"
 __all__ = ["ActHull"]
 
-import tempfile
-import time
 from abc import ABC, abstractmethod
 from collections.abc import Callable
-from pathlib import Path
 from typing import ClassVar, Literal, NoReturn
 
 import cdd
@@ -705,43 +702,17 @@ class ActHull(ABC):
     def _record_and_raise_exception(
         cls, e: Exception, c: ndarray, v: ndarray | None, l: ndarray | None, u: ndarray | None
     ) -> NoReturn:
-        """Log error details to a file and re-raise as RuntimeError.
+        """Re-raise a failed numeric retry without persisting caller data.
 
         :param e: The original exception.
         :param c: Input constraints at the time of failure.
         :param v: Vertices at the time of failure, or ``None``.
         :param l: Lower bounds, or ``None``.
         :param u: Upper bounds, or ``None``.
-        :raises RuntimeError: Always raised with path to the error log file.
+        :raises RuntimeError: Always raised with the original exception chained.
         """
-        current_time = time.strftime("%Y%m%d-%H%M%S", time.localtime())
-        log_dir = Path(tempfile.gettempdir()) / "wraact_errors"
-        try:
-            log_dir.mkdir(parents=True, exist_ok=True)
-            error_log = str(log_dir / f"acthull_{current_time}.log")
-        except OSError:
-            raise RuntimeError(f"Error: {e}") from e
-        with Path(error_log).open("w") as f:
-            f.write(f"{cls.__name__}\n")
-            f.write(f"Exception: {e}\n")
-            f.write(f"Created time: {current_time}\n")
-            if c is not None:
-                f.write(f"Input constraints shape: {c.shape}\n")
-                f.write(f"Input constraints: {c.tolist()}\n")
-            if l is not None:
-                f.write(f"Input constraints lower bounds: {l.tolist()}\n")
-            if u is not None:
-                f.write(f"Input constraints upper bounds: {u.tolist()}\n")
-            if v is not None:
-                f.write(f"Input vertices shape: {v.shape}\n")
-            if v is not None and len(v) > 0:
-                v_l = np.min(v, axis=0)[1:]
-                v_u = np.max(v, axis=0)[1:]
-                f.write(f"Input vertices: {v.tolist()}\n")
-                f.write(f"Input vertices lower bounds: {v_l.tolist()}\n")
-                f.write(f"Input vertices upper bounds: {v_u.tolist()}\n")
-
-        raise RuntimeError(f"Error: {e}. Please check the log: {error_log}")
+        del c, v, l, u
+        raise RuntimeError(f"{cls.__name__} failed after numeric fallback: {e}") from e
 
     @property
     def dtype_cdd(self) -> Literal["float", "fraction"]:

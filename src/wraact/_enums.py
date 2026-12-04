@@ -35,10 +35,9 @@ class TopKSelector(StrEnum):
         adalin secant when input coefs concentrate on one neuron.
     :cvar FIRST: No sort; take first k after the non-zero-beta filter.
         Control baseline.
-    :cvar RANDOM: Uniform random k after the filter. Uses a fresh
-        :func:`numpy.random.default_rng` — non-deterministic across runs
-        unless the caller seeds the global generator via
-        :func:`numpy.random.seed`.
+    :cvar RANDOM: Reproducible pseudo-random k after the filter. Uses a
+        fixed local generator seed so identical constraints produce the same
+        selected rows without depending on NumPy's global random state.
     """
 
     BETA_MIN = "beta_min"
