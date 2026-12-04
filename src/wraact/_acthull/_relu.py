@@ -99,9 +99,6 @@ class ReLUHull(ReLULikeHull):
 
         :return: The multi-neuron constraints of the function hull.
         """
-        # TODO: Add the code for degenerated input polytope (all vertices lie in one
-        # orthant, making all v[i] same-sign -> WraLU iteration degenerates).
-
         dim = c.shape[1] - 1
 
         v = np.transpose(v)

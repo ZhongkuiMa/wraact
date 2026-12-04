@@ -191,7 +191,7 @@ def line_segment_polytope():
             [0, 0, 1],  # y >= 0
             [0, 0, -1],  # y <= 0  (forces y = 0)
             [0, 1, 0],  # x >= 0
-            [-1, 1, 0],  # x <= 1
+            [1, -1, 0],  # x <= 1
         ],
         dtype=np.float64,
     )
@@ -204,28 +204,19 @@ def line_segment_polytope():
 
 @pytest.fixture
 def infeasible_polytope_relu():
-    """Infeasible polytope for ReLU: constraints may contradict bounds.
+    """Provide a polytope whose constraints contradict its explicit bounds.
 
-    Constraints define box [0,1]^2:
+    The constraints require ``1 <= x <= 2`` and ``1 <= y <= 2``, while the
+    explicit bounds require ``x <= 0.5`` and ``y <= 1``.
 
-    - 0 <= x <= 1
-    - 0 <= y <= 1
-
-    Bounds require: x in [-0.5, 0.5], y in [0.5, 1.0].
-
-    Geometric intersection: x in [0, 0.5], y in [0.5, 1.0] is non-empty.
-    However, ReLU requires mixed signs: lb < 0 < ub for all dimensions.
-    After vertex computation, the algorithm detects this constraint
-    violation and raises RuntimeError.
-
-    :return: Tuple of (constraints, lower_bounds, upper_bounds).
+    :return: Tuple of constraints, lower bounds, and upper bounds.
     """
     constraints = np.array(
         [
-            [0, 1, 0],  # x >= 0
-            [-1, 1, 0],  # x <= 1
-            [0, 0, 1],  # y >= 0
-            [-1, 0, 1],  # y <= 1
+            [-1, 1, 0],  # x >= 1
+            [2, -1, 0],  # x <= 2
+            [-1, 0, 1],  # y >= 1
+            [2, 0, -1],  # y <= 2
         ],
         dtype=np.float64,
     )

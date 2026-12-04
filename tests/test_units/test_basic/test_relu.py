@@ -86,9 +86,9 @@ class TestReLUHullBasic:
         constraints = np.array(
             [
                 [0, 1, 0],  # x >= 0
-                [-1, 1, 0],  # x <= 1
+                [1, -1, 0],  # x <= 1
                 [0, 0, 1],  # y >= 0
-                [-1, 0, 1],  # y <= 1
+                [1, 0, -1],  # y <= 1
             ],
             dtype=np.float64,
         )
@@ -177,9 +177,9 @@ class TestReLUHullBasic:
         constraints = np.array(
             [
                 [0, 1, 0],  # x >= 0
-                [-1, 1, 0],  # x <= 1
+                [1, -1, 0],  # x <= 1
                 [0, 0, 1],  # y >= 0
-                [-1, 0, 1],  # y <= 1
+                [1, 0, -1],  # y <= 1
             ],
             dtype=np.float64,
         )
@@ -202,9 +202,9 @@ class TestReLUHullBasic:
         constraints = np.array(
             [
                 [0, 1, 0],  # x >= 0
-                [-1, 1, 0],  # x <= 1
+                [1, -1, 0],  # x <= 1
                 [0, 0, 1],  # y >= 0
-                [-1, 0, 1],  # y <= 1
+                [1, 0, -1],  # y <= 1
             ],
             dtype=np.float64,
         )
@@ -220,18 +220,11 @@ class TestReLUHullBasic:
         assert np.all(np.isfinite(result))
 
     def test_cal_hull_infeasible_polytope(self, relu_hull_class, infeasible_polytope_relu):
-        """Test ReLU raises error for problematic polytope.
-
-        Constraints define box [0,1]² but bounds require x in [-0.5, 0.5], y in [0.5, 1.0].
-        Dimension 1 (y) does NOT satisfy ReLU requirement: lb < 0 < ub.
-        Algorithm detects this during vertex computation and raises an error.
-        """
+        """Test ReLU rejects constraints inconsistent with explicit bounds."""
         constraints, lb, ub = infeasible_polytope_relu
         hull = relu_hull_class()
 
-        # Algorithm should raise exception when encountering problematic polytope
-        # (ReLU requirement violation: not all dimensions have lb < 0 < ub)
-        with pytest.raises((RuntimeError, ValueError, TypeError)):
+        with pytest.raises(RuntimeError, match=r"Zero vertices.*infeasible"):
             hull.cal_hull(constraints, lb, ub)
 
     def test_cal_sn_constrs_returns_array(self, relu_hull_class):

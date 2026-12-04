@@ -32,6 +32,13 @@ repos:
   # test failure is caught locally BEFORE push, not only on GitHub.
   - repo: local
     hooks:
+      - id: soundness-test-contracts
+        name: deterministic soundness test contracts
+        entry: python scripts/check_soundness_tests.py
+        language: system
+        pass_filenames: false
+        files: ^(scripts/check_soundness_tests\.py|tests/test_units/test_soundness/.*\.py)$
+
       - id: mypy
         name: wraact type check
         entry: mypy --config-file pyproject.toml

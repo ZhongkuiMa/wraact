@@ -188,49 +188,32 @@ class TestDegeneratePolytopes:
     """Test graceful handling of degenerate polytopes."""
 
     def test_collapsed_dimension(self, relu_hull_class, collapsed_dimension_polytope):
-        """Test ReLU handles collapsed dimension (lb[0] == ub[0]).
-
-        When one dimension has zero width (lb == ub), the polytope is degenerate.
-        Algorithm should either:
-        1. Detect degeneracy and handle gracefully (return valid constraints), or
-        2. Raise DegeneratedError after retry with fraction arithmetic
-        """
+        """Test ReLU encloses a box with one collapsed dimension."""
         hull = relu_hull_class()
         lb, ub = collapsed_dimension_polytope
 
-        # Algorithm should handle degeneracy gracefully
-        # Either: return valid result OR raise ValueError/DegeneratedError
-        try:
-            result = hull.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
-            # If succeeds, verify result is valid
-            assert isinstance(result, np.ndarray), "Result should be ndarray"
-            assert result.shape[0] > 0, "Should have at least one constraint"
-            assert np.all(np.isfinite(result)), "All values should be finite"
-        except (ValueError, RuntimeError):
-            # Acceptable: degeneracy or infeasibility detected
-            pass
+        constraints = hull.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
+        x = np.column_stack((np.full(101, lb[0]), np.linspace(lb[1], ub[1], 101)))
+        points = np.hstack((x, np.maximum(x, 0.0)))
+        margins = constraints[:, :1] + constraints[:, 1:] @ points.T
+
+        assert np.all(np.isfinite(constraints))
+        assert np.min(margins) >= -1e-8
 
     def test_line_segment_polytope(self, relu_hull_class, line_segment_polytope):
-        """Test ReLU with near-degenerate polytope (line segment).
-
-        This polytope is nearly degenerate: one dimension has zero width.
-        Algorithm may either:
-        1. Raise DegeneratedError if insufficient vertices detected, or
-        2. Return valid constraints if dimension can be handled
-        """
+        """Test ReLU encloses a line-segment input polytope."""
         hull = relu_hull_class()
         constraints, lb, ub = line_segment_polytope
 
-        # Algorithm should handle this gracefully - either raise error or return result
-        try:
-            result = hull.cal_hull(constraints, lb, ub)
-            # If succeeds, verify result is valid
-            assert isinstance(result, np.ndarray), "Result should be ndarray"
-            assert result.shape[0] > 0, "Should have at least one constraint"
-            assert np.all(np.isfinite(result)), "All values should be finite"
-        except DegeneratedError:
-            # Acceptable: polytope detected as degenerate
-            pass
+        result = hull.cal_hull(constraints, lb, ub)
+        x = np.column_stack((np.linspace(lb[0], ub[0], 101), np.zeros(101)))
+        input_margins = constraints[:, :1] + constraints[:, 1:] @ x.T
+        points = np.hstack((x, np.maximum(x, 0.0)))
+        margins = result[:, :1] + result[:, 1:] @ points.T
+
+        assert np.min(input_margins) >= -1e-8
+        assert np.all(np.isfinite(result))
+        assert np.min(margins) >= -1e-8
 
     def test_all_dimensions_positive(self, relu_hull_class):
         """Test ReLU with all-positive inputs (no mixed signs).

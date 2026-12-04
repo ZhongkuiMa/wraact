@@ -94,15 +94,8 @@ class TestBoundsConsistency:
         lb = np.array([1.0, 1.0])
         ub = np.array([-1.0, -1.0])
 
-        # This should either raise an error or handle gracefully
-        # Depending on implementation, may compute empty polytope or raise
-        try:
-            result = hull.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
-            # If it doesn't raise, verify result is sensible (no inf/nan)
-            assert np.all(np.isfinite(result)), "Result contains inf/nan with inverted bounds"
-        except (ValueError, RuntimeError):
-            # Expected: error on inverted bounds
-            pass
+        with pytest.raises(ValueError, match="lower bounds should be less than the upper bounds"):
+            hull.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
 
     def test_equal_bounds_produces_valid_constraints(self, relu_hull_class):
         """Verify handling when lb == ub (single point)."""
