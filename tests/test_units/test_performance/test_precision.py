@@ -19,7 +19,7 @@ import pytest
 
 from wraact import DegeneratedError
 from wraact._functions import elu_np, leakyrelu_np, relu_np, sigmoid_np, tanh_np
-from wraact.oney import ReLUHullWithOneY
+from wraact._oney import ReLUHullWithOneY
 
 
 class TestMonteCarloVolume:

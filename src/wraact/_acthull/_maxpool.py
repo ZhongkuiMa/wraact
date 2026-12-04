@@ -9,16 +9,13 @@ from typing import ClassVar, Literal
 import numpy as np
 from numpy import ndarray
 
+from wraact._acthull._relulike import ReLULikeHull
 from wraact._constants import TOLERANCE
-from wraact._exceptions import DegeneratedError
-from wraact.acthull._relulike import ReLULikeHull
+from wraact._exceptions import DegeneratedError, UnsupportedDomainError
 
 
-class MaxPoolHullDLP(ReLULikeHull):
-    """Compute MaxPool graph constraints through a DLP upper envelope.
-
-    In this method, we construct a DLP function as the upper bound of a MaxPool
-    function.
+class _MaxPoolHullCommon(ReLULikeHull):
+    """Provide constraint assembly and shared exact MaxPool helpers.
 
     :param if_cal_single_neuron_constrs: Include coordinate-wise constraints
         derived from input bounds.
@@ -47,11 +44,6 @@ class MaxPoolHullDLP(ReLULikeHull):
         input domain, we can reduce some computation by removing these dimension to
         improve the efficiency.
 
-    .. tip::
-
-        For the DLP versioned MaxPool function hull, those input coordinates that never
-        be the maximum can be removed when constructing the DLP function.
-
     .. seealso::
         Refer to the paper
         `Formal Verification of Piece-Wise Linear Feed-Forward Neural Networks
@@ -70,7 +62,7 @@ class MaxPoolHullDLP(ReLULikeHull):
         ub: ndarray | None,
         dtype_cdd: Literal["float", "fraction"] = "float",
     ) -> tuple[ndarray, Literal["float", "fraction"]]:
-        """Compute MaxPool hull constraints using DLP upper bound construction.
+        """Compute MaxPool hull constraints.
 
         :param c: Input constraints in H-representation. Shape: ``n, d``.
         :param v: Vertices of input polytope. Shape: ``m, d``.
@@ -143,28 +135,6 @@ class MaxPoolHullDLP(ReLULikeHull):
 
         return cc
 
-    @classmethod
-    def cal_mn_constrs(
-        cls,
-        c: ndarray,
-        v: ndarray,
-        lb: ndarray | None,
-        ub: ndarray | None,
-    ) -> ndarray:
-        """Compute sound multi-neuron constraints for MaxPool.
-
-        The historical group-sum DLP construction is not a valid upper envelope
-        for arbitrary signed inputs. Until a replacement has a complete proof and
-        containment gate, the DLP API deliberately delegates to the exact method.
-
-        :param c: Input constraints in H-representation. Shape: ``n, d``.
-        :param v: Vertices of input polytope. Shape: ``m, d``.
-        :param lb: Lower bounds per dimension.
-        :param ub: Upper bounds per dimension.
-        :return: Multi-neuron constraints. Shape: ``_, d+2``.
-        """
-        return MaxPoolHull.cal_mn_constrs(c, v, lb, ub)
-
     @staticmethod
     def _handle_case_of_one_vertex(v: np.ndarray) -> np.ndarray | None:
         """Handle the trivial case where the input polytope has only one vertex.
@@ -236,64 +206,6 @@ class MaxPoolHullDLP(ReLULikeHull):
         nt_idxs = np.argmax(mask_max[mask_nontrivial], axis=1)
         return nt_idxs
 
-    @classmethod
-    def _cal_mn_constrs_with_one_y(
-        cls,
-        idx: int,
-        c: ndarray,
-        v: ndarray,
-        dlp_lines: ndarray,
-        dlp_point: float,
-        is_convex: bool,
-    ) -> tuple[ndarray, ndarray]:
-        raise RuntimeError("This method should not be called.")
-
-    @classmethod
-    def _construct_dlp(
-        cls,
-        v: ndarray,
-        nt_idxs: list[int],
-    ) -> ndarray:
-        """Construct DLP (Difference of Linear Pieces) upper bound for MaxPool.
-
-        Groups the non-trivial indices into odd and even positions by
-        descending range width, building two complementary linear
-        constraints ``y >= sum(x_odd)`` and ``y >= sum(x_even)``.
-        The envelope of these two lines forms a DLP upper bound.
-
-        :param v: Vertices of the input polytope. Shape: ``m, d+1``.
-        :param nt_idxs: Non-trivial dimension indices (col offsets of ``v[:,1:]``).
-        :return: DLP line matrix. Shape: ``(2, 2+d)``. Row 0 = odd-group
-            lower envelope; row 1 = even-group lower envelope.
-        """
-        d = v.shape[1] - 1
-
-        # Get the lower and upper bounds of the non-trivial indices based on vertices.
-        lb = np.min(v[:, 1:], axis=0)
-        ub = np.max(v[:, 1:], axis=0)
-
-        r = ub - lb
-        # Get the indices of r in descending order.
-        ordered_r_idx = np.argsort(r)[::-1]
-
-        # Remove the trivial cases.
-        ordered_r_idx = np.asarray([idx for idx in ordered_r_idx if idx in nt_idxs])
-
-        # Group ordered_r_idx into two groups:
-        # the first group contains the odd indices of ordered_r_idx,
-        # the second group contains the even indices of ordered_r_idx.
-        r_idx_odd = ordered_r_idx[::2]
-        r_idx_even = ordered_r_idx[1::2]
-
-        dlp_lines = np.zeros((2, 2 + d), dtype=np.float64)
-        # y >= \sum x_{r_idx_odd}
-        # y >= \sum x_{r_idx_even}
-        dlp_lines[:, -1] = 1.0
-        dlp_lines[0, r_idx_odd + 1] = -1.0
-        dlp_lines[1, r_idx_even + 1] = -1.0
-
-        return dlp_lines
-
     @staticmethod
     def _f(x: ndarray | float) -> ndarray | float:
         """MaxPool does not define a scalar activation; always raises RuntimeError."""
@@ -305,7 +217,103 @@ class MaxPoolHullDLP(ReLULikeHull):
         raise RuntimeError("This method should not be called.")
 
 
-class MaxPoolHull(MaxPoolHullDLP):
+class MaxPoolHullDLP(_MaxPoolHullCommon):
+    """Compute MaxPool constraints through a two-piece upper envelope.
+
+    The non-negative input coordinates are partitioned into two groups. Each
+    affine piece sums the coordinates in one group. The maximum of the two
+    pieces therefore dominates every input coordinate and is a sound upper
+    envelope of MaxPool. Hull facets derived from that envelope remain valid
+    for the concrete MaxPool graph.
+
+    :param if_cal_single_neuron_constrs: Include coordinate-wise constraints
+        derived from input bounds.
+    :param if_cal_multi_neuron_constrs: Include joint constraints derived from
+        the input polytope.
+    :param if_use_double_orders: Repeat joint construction under reversed
+        variable order.
+    :param dtype_cdd: CDD arithmetic mode: ``"float"`` or ``"fraction"``.
+    """
+
+    @classmethod
+    def cal_mn_constrs(
+        cls,
+        c: ndarray,
+        v: ndarray,
+        lb: ndarray | None,
+        ub: ndarray | None,
+    ) -> ndarray:
+        """Compute multi-neuron constraints from a sound DLP envelope.
+
+        :param c: Input constraints in H-representation. Shape: ``(n, d+1)``.
+        :param v: Input-polytope vertices. Shape: ``(m, d+1)``.
+        :param lb: Lower bounds per input dimension.
+        :param ub: Upper bounds per input dimension.
+        :return: MaxPool constraints. Shape: ``(_, d+2)``.
+        """
+        cc = cls._handle_case_of_one_vertex(v)
+        if cc is not None:
+            return cc
+        cc = cls._handle_case_of_one_piece(v)
+        if cc is not None:
+            return cc
+
+        coordinate_values = v[:, 1:]
+        if np.min(coordinate_values) < -TOLERANCE:
+            raise UnsupportedDomainError("MaxPoolHullDLP requires a non-negative input polytope.")
+
+        pieces = cls._construct_dlp(v)
+        piece_values = -(pieces[:, :-1] @ v.T)
+        active_piece_idxs = np.unique(np.argmax(piece_values, axis=0))
+        if len(active_piece_idxs) == 1:
+            # The auxiliary envelope is only an upper bound of MaxPool. Even
+            # when one piece dominates, only y <= piece is valid for MaxPool.
+            return -pieces[active_piece_idxs]
+
+        constr_values = np.maximum(c @ v.T, 0.0)[:, None, :]
+        envelope_values = np.max(piece_values, axis=0, keepdims=True)
+        piece_gaps = (envelope_values - piece_values)[None, :, :]
+        with np.errstate(divide="ignore", invalid="ignore"):
+            beta = np.where(piece_gaps > TOLERANCE, constr_values / piece_gaps, np.inf)
+        beta = np.min(beta, axis=2)
+        if np.isinf(np.max(beta)):
+            raise DegeneratedError("DLP pieces do not alternate on the input polytope.")
+
+        # Each row may spend its input-facet slack on one auxiliary piece.
+        # Combining two independently maximal beta values would spend that
+        # slack twice and can exclude concrete graph points.
+        beta_max = np.max(beta, axis=1, keepdims=True)
+        beta = np.where(beta < beta_max, 0.0, beta)
+
+        cc = -(beta @ pieces)
+        cc[:, :-1] += c
+        return cc
+
+    @staticmethod
+    def _construct_dlp(v: ndarray) -> ndarray:
+        """Build two affine pieces whose maximum dominates MaxPool.
+
+        For a group ``G``, the piece is ``sum(x_i for i in G)``. On the
+        required non-negative domain, its difference from any member ``x_j``
+        is a sum of non-negative terms. Partitioning every coordinate across
+        two groups therefore yields an envelope that dominates ``max(x)``.
+
+        :param v: Input-polytope vertices. Shape: ``(m, d+1)``.
+        :return: Rows encoding ``y >= piece``. Shape: ``(2, d+2)``.
+        """
+        coordinate_values = v[:, 1:]
+        widths = np.ptp(coordinate_values, axis=0)
+        ordered_idxs = np.argsort(widths, kind="stable")[::-1]
+        groups = (ordered_idxs[::2], ordered_idxs[1::2])
+
+        pieces = np.zeros((2, v.shape[1] + 1), dtype=np.float64)
+        pieces[:, -1] = 1.0
+        for row, group in enumerate(groups):
+            pieces[row, group + 1] = -1.0
+        return pieces
+
+
+class MaxPoolHull(_MaxPoolHullCommon):
     """Compute MaxPool graph constraints without the DLP shortcut.
 
     In this method, we calculate the function hull without constructing a DLP function.
@@ -423,23 +431,6 @@ class MaxPoolHull(MaxPoolHullDLP):
         return cc
 
     @classmethod
-    def _construct_dlp(
-        cls,
-        v: ndarray,
-        nt_idxs: list[int],
-    ) -> ndarray:
-        """MaxPool (non-DLP variant) does not use DLP construction; always raises RuntimeError."""
-        raise RuntimeError("This method should not be called.")
-
-    @classmethod
-    def _cal_mn_constrs_with_one_y(
-        cls,
-        idx: int,
-        c: ndarray,
-        v: ndarray,
-        dlp_lines: ndarray,
-        dlp_point: float,
-        is_convex: bool,
-    ) -> tuple[ndarray, ndarray]:
-        """MaxPool (non-DLP variant) does not use one-y optimisation; always raises RuntimeError."""
-        raise RuntimeError("This method should not be called.")
+    def _construct_dlp(cls, *args, **kwargs):
+        """Reject the DLP hook on the direct MaxPool implementation."""
+        raise RuntimeError("MaxPoolHull does not use a DLP construction.")

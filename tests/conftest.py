@@ -407,7 +407,7 @@ def activation_functions():
 def relu_hull_class():
     """ReLUHull class for instantiation."""
     try:
-        from wraact.acthull import ReLUHull
+        from wraact import ReLUHull
 
         return ReLUHull
     except ImportError:
@@ -418,7 +418,7 @@ def relu_hull_class():
 def leakyrelu_hull_class():
     """LeakyReLUHull class for instantiation."""
     try:
-        from wraact.acthull import LeakyReLUHull
+        from wraact import LeakyReLUHull
 
         return LeakyReLUHull
     except ImportError:
@@ -429,7 +429,7 @@ def leakyrelu_hull_class():
 def elu_hull_class():
     """ELUHull class for instantiation."""
     try:
-        from wraact.acthull import ELUHull
+        from wraact import ELUHull
 
         return ELUHull
     except ImportError:
@@ -440,7 +440,7 @@ def elu_hull_class():
 def sigmoid_hull_class():
     """SigmoidHull class for instantiation."""
     try:
-        from wraact.acthull import SigmoidHull
+        from wraact import SigmoidHull
 
         return SigmoidHull
     except ImportError:
@@ -451,7 +451,7 @@ def sigmoid_hull_class():
 def tanh_hull_class():
     """TanhHull class for instantiation."""
     try:
-        from wraact.acthull import TanhHull
+        from wraact import TanhHull
 
         return TanhHull
     except ImportError:
@@ -462,7 +462,7 @@ def tanh_hull_class():
 def maxpool_hull_class():
     """MaxPoolHull class for instantiation."""
     try:
-        from wraact.acthull import MaxPoolHull
+        from wraact import MaxPoolHull
 
         return MaxPoolHull
     except ImportError:

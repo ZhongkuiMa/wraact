@@ -13,7 +13,7 @@ from typing import Literal
 
 import numpy as np
 
-from wraact.oney import (
+from wraact._oney import (
     ELUHullWithOneY,
     LeakyReLUHullWithOneY,
     MaxPoolHullWithOneY,

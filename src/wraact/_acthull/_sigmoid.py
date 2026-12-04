@@ -9,8 +9,8 @@ __all__ = ["SigmoidHull"]
 
 from numpy import ndarray
 
+from wraact._acthull._sshape import SShapeHull
 from wraact._functions import dsigmoid_np, sigmoid_np
-from wraact.acthull._sshape import SShapeHull
 
 
 class SigmoidHull(SShapeHull):

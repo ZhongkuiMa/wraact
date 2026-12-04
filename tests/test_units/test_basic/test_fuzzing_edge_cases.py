@@ -25,19 +25,27 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from wraact._exceptions import DegeneratedError, NotConvergedError
-from wraact.acthull import (
+from wraact import (
+    DegeneratedError,
     ELUHull,
     LeakyReLUHull,
     MaxPoolHullDLP,
+    NotConvergedError,
     ReLUHull,
     SigmoidHull,
     TanhHull,
+    UnsupportedDomainError,
 )
 
 # Exceptions the library is ALLOWED to raise on a degenerate input. Anything
 # else escaping cal_hull is a raw crash and a real bug.
-SANCTIONED_EXCEPTIONS = (ValueError, RuntimeError, DegeneratedError, NotConvergedError)
+SANCTIONED_EXCEPTIONS = (
+    ValueError,
+    RuntimeError,
+    DegeneratedError,
+    NotConvergedError,
+    UnsupportedDomainError,
+)
 
 HULL_MAP: dict[
     str,
@@ -94,11 +102,11 @@ def test_fuzzing_edge_case_regression(name, edge_case):
 
     cal_hull must either return constraints or raise a sanctioned exception
     (``ValueError`` / ``RuntimeError`` / ``DegeneratedError`` /
-    ``NotConvergedError``). Any other escaping exception is a bug.
+    ``NotConvergedError`` / ``UnsupportedDomainError``). Any other escaping
+    exception is a bug.
     """
     hull_name = edge_case.get("hull")
-    if hull_name not in HULL_MAP:
-        pytest.skip(f"Unknown hull type: {hull_name}")
+    assert hull_name in HULL_MAP, f"Unknown hull type: {hull_name}"
 
     hull = HULL_MAP[hull_name]()
     lb = np.array(edge_case["lb"], dtype=np.float64)

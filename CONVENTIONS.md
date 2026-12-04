@@ -27,14 +27,15 @@ No non-ASCII in docstrings. Use LaTeX commands or ASCII (`->`, `<=`).
 ```
 Root _*.py modules (no internal deps)
     ▲
-    ├── acthull/ (imports from root _*.py)
+    ├── _acthull/ (imports from root _*.py)
     │       ▲
-    │       └── oney/ (imports from acthull/ and root _*.py)
+    │       └── _oney/ (imports from _acthull/ and root _*.py)
 ```
 
-- `oney/` may import from `acthull/`; reverse forbidden.
+- `_oney/` may import from `_acthull/`; reverse forbidden.
 - Root modules (`_functions.py`, `_tangent_lines.py`) must NOT import from subpackages.
-- New activation: add to `_functions.py` → `acthull/_new.py` → `oney/_new.py` → export from all 3 `__init__.py`.
+- New activation: add to `_functions.py` -> `_acthull/_new.py` ->
+  `_oney/_new.py` -> export from all 3 `__init__.py` files.
 - H-representation: `b + A @ x >= 0`, shape `(m, 2d+1)` as `[b | A_x | A_y]`.
 
 ## Naming
@@ -63,9 +64,12 @@ Mathematical single-letter names (`c`, `v`, `l`, `u`, `k`) permitted in `src/wra
 ## Exception Handling
 
 - Two-tier fallback: try `"float"` first; on error retry with `"fraction"`.
-- Custom exceptions: `DegeneratedError`, `NotConvergedError` (extend `Exception`).
+- Custom exceptions: `DegeneratedError`, `NotConvergedError`, and
+  `UnsupportedDomainError` (extend `Exception`).
 - A valid but numerically unusable polytope raises `DegeneratedError`; malformed
   arrays and invalid API combinations raise `ValueError`.
+- A valid polytope outside a method's mathematical precondition raises
+  `UnsupportedDomainError`.
 - `_record_and_raise_exception`: writes to `.temp/acthull_{timestamp}.log` then raises `RuntimeError`.
 - Validate early: `_check_inputs`, `_check_input_bounds`, `_check_input_constrs`.
 - `DEBUG=True` skips catch logic, surfaces raw errors.
@@ -84,6 +88,11 @@ Mathematical single-letter names (`c`, `v`, `l`, `u`, `k`) permitted in `src/wra
 
 - DLP = Double Linear Piece: piecewise function y = max/min(line1, line2).
 - `cal_sn_constrs` builds single-neuron constraints; `cal_mn_constrs` builds multi-neuron.
+- MaxPool group-sum DLP requires a non-negative input polytope. Reject a domain
+  that violates this precondition; never substitute the direct MaxPool method.
+- Distinct public method names must execute distinct algorithms. A disabled or
+  unsupported method fails explicitly rather than delegating to another public
+  method under the original name.
 - Single-piece constraint: `(alpha_l, beta_l, alpha_u, beta_u, x1)` — 5 scalars.
 - Constraint matrix (H-rep): `[b | A_x | A_y]` — `(m, 2d+1)`.
 - Upper/lower constraints built separately then stacked.
@@ -92,10 +101,10 @@ Mathematical single-letter names (`c`, `v`, `l`, `u`, `k`) permitted in `src/wra
 ## 8-step Workflow for New Activation
 
 1. Add `_np` + `d_np` to `_functions.py`
-2. Create `acthull/_new.py` with hull class
-3. Create `oney/_new.py` with `WithOneY` variant
-4. Export from `acthull/__init__.py`
-5. Export from `oney/__init__.py`
+2. Create `_acthull/_new.py` with hull class
+3. Create `_oney/_new.py` with `WithOneY` variant
+4. Export from `_acthull/__init__.py`
+5. Export from `_oney/__init__.py`
 6. Export from root `__init__.py`
 7. Update `__all__` in all 3 init files
 8. Add tests

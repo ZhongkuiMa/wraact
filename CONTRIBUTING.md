@@ -47,12 +47,12 @@ Most contributions add a new activation function hull. Follow this pattern:
 
 1. Add activation + derivative in `src/wraact/_functions.py` (e.g., `myfunc_np`, `dmyfunc_np`)
 2. Choose base class:
-   - Piecewise linear (kink at zero) -> inherit `ReLULikeHull` in `acthull/_relulike.py` pattern
-   - S-shaped (smooth, monotone) -> inherit `SShapeHull` in `acthull/_sshape.py` pattern
+   - Piecewise linear (kink at zero) -> inherit `ReLULikeHull` in `_acthull/_relulike.py` pattern
+   - S-shaped (smooth, monotone) -> inherit `SShapeHull` in `_acthull/_sshape.py` pattern
    - Multi-input (pooling) -> inherit `ActHull` directly
-3. Create `src/wraact/acthull/_myfunc.py` with hull class
-4. Create `src/wraact/oney/_myfunc.py` with single-output variant (`WithOneY`)
-5. Export from `acthull/__init__.py`, `oney/__init__.py`, and top-level `__init__.py`
+3. Create `src/wraact/_acthull/_myfunc.py` with hull class
+4. Create `src/wraact/_oney/_myfunc.py` with single-output variant (`WithOneY`)
+5. Export from `_acthull/__init__.py`, `_oney/__init__.py`, and top-level `__init__.py`
 6. Add to `__all__` in all three `__init__.py` files (alphabetically sorted)
 7. Add tests in `tests/` covering soundness and edge cases
 8. Validate: `pytest tests/ -v`
@@ -61,7 +61,7 @@ Most contributions add a new activation function hull. Follow this pattern:
 
 | Rule | Details |
 |------|---------|
-| Absolute imports only | `from wraact.acthull._act import ActHull` (no relative) |
+| Absolute imports only | `from wraact._acthull._act import ActHull` (no relative) |
 | `__docformat__` + `__all__` | Required in every module |
 | NumPy only (no PyTorch) | All computation uses numpy + pycddlib + numba |
 | H-representation format | Constraints as `b + A @ x >= 0` |

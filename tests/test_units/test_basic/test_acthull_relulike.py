@@ -9,7 +9,7 @@ __docformat__ = "restructuredtext"
 import numpy as np
 import pytest
 
-from wraact.acthull import ReLULikeHull
+from wraact._acthull import ReLULikeHull
 
 
 class TestReLULikeHullInheritance:

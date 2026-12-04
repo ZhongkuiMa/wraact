@@ -17,7 +17,7 @@ __docformat__ = "restructuredtext"
 import numpy as np
 import pytest
 
-from wraact.acthull import MaxPoolHull, MaxPoolHullDLP
+from wraact import MaxPoolHull, MaxPoolHullDLP
 
 
 class TestConstraintCountScaling:
@@ -161,8 +161,8 @@ class TestConstraintCountScaling:
         - Formula: 2·d constraints
         - 2D: 4 constraints, 3D: 6 constraints, 4D: 8 constraints
         """
-        hull = MaxPoolHull()
-        lb = np.full(dim, -1.0)
+        hull = MaxPoolHullDLP()
+        lb = np.zeros(dim)
         ub = np.full(dim, 1.0)
 
         result = hull.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
@@ -189,7 +189,7 @@ class TestConstraintCountScaling:
         - 2D: 4 constraints, 3D: 6 constraints, 4D: 8 constraints
         """
         hull = MaxPoolHullDLP()
-        lb = np.full(dim, -1.0)
+        lb = np.zeros(dim)
         ub = np.full(dim, 1.0)
 
         result = hull.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
@@ -305,7 +305,7 @@ class TestMemoryScaling:
     def test_maxpooldlp_memory_usage(self, dim):
         """Measure memory usage for MaxPoolDLP hull of different dimensions."""
         hull = MaxPoolHullDLP()
-        lb = np.full(dim, -1.0)
+        lb = np.zeros(dim)
         ub = np.full(dim, 1.0)
 
         result = hull.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)

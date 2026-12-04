@@ -23,8 +23,8 @@ __docformat__ = "restructuredtext"
 
 import numpy as np
 
-from wraact.acthull import ELUHull, LeakyReLUHull, MaxPoolHull, ReLUHull, SigmoidHull, TanhHull
-from wraact.oney import (
+from wraact._acthull import ELUHull, LeakyReLUHull, MaxPoolHull, ReLUHull, SigmoidHull, TanhHull
+from wraact._oney import (
     ELUHullWithOneY,
     LeakyReLUHullWithOneY,
     MaxPoolHullWithOneY,

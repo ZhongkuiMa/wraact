@@ -15,8 +15,8 @@ __docformat__ = "restructuredtext"
 
 import numpy as np
 
+from wraact._acthull import MaxPoolHull
 from wraact._functions import relu_np, sigmoid_np
-from wraact.acthull import MaxPoolHull
 
 
 class TestReLUPipeline:

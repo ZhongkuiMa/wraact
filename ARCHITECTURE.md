@@ -17,7 +17,7 @@ src/wraact/
 ├── _exceptions.py       DegeneratedError, NotConvergedError (modify when: new failure modes)
 ├── _functions.py        Activation functions + derivatives in NumPy (modify when: adding activation)
 ├── _tangent_lines.py    Tangent line solvers for S-shaped functions (modify when: convergence issues)
-├── acthull/             Multi-output hull classes (modify when: adding/changing hull logic)
+├── _acthull/            Private multi-output hull implementations
 │   ├── _act.py          ActHull base class — core API: cal_hull(), cal_constrs()
 │   ├── _sshape.py       SShapeHull — base for sigmoid/tanh (DLP bounding)
 │   ├── _relulike.py     ReLULikeHull — base for piecewise-linear activations
@@ -28,7 +28,7 @@ src/wraact/
 │   ├── _leakyrelu.py    LeakyReLUHull
 │   ├── _maxpool.py      MaxPoolHull, MaxPoolHullDLP
 │   └── _utils.py        cal_mn_constrs_with_one_y_dlp (DLP constraint builder)
-└── oney/                Single-output optimized variants (modify when: adding *WithOneY class)
+└── _oney/               Private single-output optimized implementations
     ├── _act.py          ActHullWithOneY base class
     ├── _relu.py         ReLUHullWithOneY
     ├── _sigmoid.py      SigmoidHullWithOneY
@@ -44,9 +44,9 @@ src/wraact/
 
 | Intent | Primary Modify | Follow-ups | Avoid | Constraints | Failure Signal |
 |--------|---------------|------------|-------|-------------|----------------|
-| Add activation function | `_functions.py` | `acthull/_new.py`, `oney/_new.py`, all 3 `__init__.py` | Existing hull files | Must provide derivative (enforced) | `ImportError` on missing export |
-| Add piecewise-linear hull | `acthull/_new.py` (inherit `ReLULikeHull`) | `oney/_new.py`, `__init__.py` files | `_sshape.py`, `_tangent_lines.py` | Override `cal_constrs` (enforced) | `TypeError` abstract method |
-| Add S-shaped hull | `acthull/_new.py` (inherit `SShapeHull`) | `_tangent_lines.py`, `oney/_new.py`, `__init__.py` files | `_relulike.py` | Must add tangent solver (observed) | `NotConvergedError` |
+| Add activation function | `_functions.py` | `_acthull/_new.py`, `_oney/_new.py`, all 3 `__init__.py` | Existing hull files | Must provide derivative (enforced) | `ImportError` on missing export |
+| Add piecewise-linear hull | `_acthull/_new.py` (inherit `ReLULikeHull`) | `_oney/_new.py`, `__init__.py` files | `_sshape.py`, `_tangent_lines.py` | Override `cal_constrs` (enforced) | `TypeError` abstract method |
+| Add S-shaped hull | `_acthull/_new.py` (inherit `SShapeHull`) | `_tangent_lines.py`, `_oney/_new.py`, `__init__.py` files | `_relulike.py` | Must add tangent solver (observed) | `NotConvergedError` |
 | Tune numerical precision | `_constants.py` | None | Hull class logic | Soundness tests must pass (enforced) | `pytest tests/test_soundness` failures |
 | Fix convergence issue | `_tangent_lines.py` | None | `_functions.py` | numba `@njit` compatible (enforced) | `NotConvergedError` at runtime |
 
@@ -59,14 +59,14 @@ produce a reliable hull. `ValueError` is reserved for malformed caller input.
 |------|--------|---------|
 | Absolute imports only | (enforced) ruff TID `ban-relative-imports = "all"` | `ruff check` error |
 | No PyTorch — NumPy + pycddlib + numba only | (observed) | Import error in CI (no torch in deps) |
-| `acthull/` and `oney/` import from top-level `_*.py` modules | (observed) | Circular import |
-| `oney/` mirrors `acthull/` 1:1 (same activation, `WithOneY` suffix) | (observed) | Missing export |
+| `_acthull/` and `_oney/` import from top-level `_*.py` modules | (observed) | Circular import |
+| `_oney/` mirrors `_acthull/` 1:1 (same activation, `WithOneY` suffix) | (observed) | Missing export |
 
 ## Common Mistakes
 
 | Mistake | Detection Signal | Fix |
 |---------|-----------------|-----|
-| Adding hull without `oney/` variant | Missing `*WithOneY` in `__all__` | Create parallel class in `oney/` |
+| Adding hull without `_oney/` variant | Missing `*WithOneY` in `__all__` | Create parallel class in `_oney/` |
 | Using `fraction` dtype by default in pycddlib | Extreme slowdown | Use `"float"` first, fall back to `"fraction"` on numerical error |
 | Forgetting `__all__` in new module | `ruff check` warning, import failures | Add `__all__` with all public names |
 
@@ -85,7 +85,7 @@ ActHull (ABC)
 └── MaxPoolHullDLP
 ```
 
-`oney/` mirrors this with `WithOneY` suffix on every class.
+`_oney/` mirrors this with `WithOneY` suffix on every class.
 
 ## Conventions
 

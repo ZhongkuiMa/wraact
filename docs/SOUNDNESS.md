@@ -9,7 +9,8 @@ violation is a correctness bug.
 
 - Deterministic graph-containment tests require a minimum margin of `-1e-8`.
 - The public-surface matrix covers full-output, single-neuron, double-order,
-  `WithOneY`, exact MaxPool, and DLP-named MaxPool APIs on asymmetric domains.
+  `WithOneY`, direct MaxPool on signed domains, and MaxPool DLP on its declared
+  non-negative domain.
 - Shape and finiteness checks are useful diagnostics, but they are not
   substitutes for graph containment.
 - Sampled containment is a regression oracle, not a mathematical proof. New
@@ -31,12 +32,14 @@ pytest -q tests/test_units/test_soundness/test_public_hull_containment.py
 - ELU's two-piece upper approximation joins the left and right interval chords
   at the concrete graph point `(m, ELU(m))`; derivative values are slopes, not
   admissible output coordinates.
-- `MaxPoolHullDLP` and `MaxPoolHullDLPWithOneY` are compatibility names that
-  currently delegate to the exact MaxPool hull. The former group-sum DLP is not
-  valid for arbitrary signed inputs.
+- `MaxPoolHullDLP` and `MaxPoolHullDLPWithOneY` use a two-piece group-sum
+  envelope. That inequality requires non-negative inputs, so signed input
+  polytopes are rejected instead of being routed to `MaxPoolHull`.
+- A DLP piece row encodes `y - piece(x) >= 0`; piece values are therefore the
+  negation of the row prefix. The containment gate covers this orientation.
 - MaxPool semantic shortcuts require exact vertex dominance; approximate
   equality must not change which coordinate computes the maximum.
 
-These fallbacks may be looser or slower. Tightness and performance improvements
-are welcome only when the strict containment gate remains green and the new
-construction has a defensible soundness argument.
+Tightness and performance improvements are welcome only when the strict
+containment gate remains green and the new construction has a defensible
+soundness argument.

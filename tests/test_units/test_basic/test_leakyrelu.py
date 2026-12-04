@@ -25,8 +25,8 @@ import pytest
 from tests.test_units.test_templates import BaseSoundnessTest
 
 # Import the actual hull class
-from wraact.acthull import LeakyReLUHull
-from wraact.oney import LeakyReLUHullWithOneY
+from wraact._acthull import LeakyReLUHull
+from wraact._oney import LeakyReLUHullWithOneY
 
 
 def leakyrelu_np(x, negative_slope=0.01):

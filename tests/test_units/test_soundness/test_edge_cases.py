@@ -16,8 +16,8 @@ __docformat__ = "restructuredtext"
 import numpy as np
 import pytest
 
+from wraact._acthull import ReLUHull, SigmoidHull, TanhHull
 from wraact._exceptions import DegeneratedError
-from wraact.acthull import ReLUHull, SigmoidHull, TanhHull
 
 
 class TestSinglePointPolytope:

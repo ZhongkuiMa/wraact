@@ -7,7 +7,7 @@ over-approximation guarantees for abstract interpretation during verification.
 Main classes:
     - ActHull: Base class for activation hull computation
     - ReLUHull, SigmoidHull, TanhHull, ELUHull, LeakyReLUHull: Standard hulls
-    - MaxPoolHull, MaxPoolHullDLP: Max pooling hulls
+    - MaxPoolHull: Max pooling hull
     - ``*WithOneY`` variants: Optimized single-output versions
 
 .. seealso:: ``wraact/CONVENTIONS.md`` for code conventions.
@@ -16,9 +16,7 @@ Main classes:
 __docformat__ = "restructuredtext"
 __version__ = "2026.11.0"
 
-from wraact._enums import TopKSelector
-from wraact._exceptions import DegeneratedError, NotConvergedError
-from wraact.acthull import (
+from wraact._acthull import (
     ActHull,
     ELUHull,
     LeakyReLUHull,
@@ -29,9 +27,10 @@ from wraact.acthull import (
     SigmoidHull,
     SShapeHull,
     TanhHull,
-    cal_mn_constrs_with_one_y_dlp,
 )
-from wraact.oney import (
+from wraact._enums import TopKSelector
+from wraact._exceptions import DegeneratedError, NotConvergedError, UnsupportedDomainError
+from wraact._oney import (
     ActHullWithOneY,
     ELUHullWithOneY,
     LeakyReLUHullWithOneY,
@@ -68,6 +67,6 @@ __all__ = [
     "TanhHull",
     "TanhHullWithOneY",
     "TopKSelector",
+    "UnsupportedDomainError",
     "__version__",
-    "cal_mn_constrs_with_one_y_dlp",
 ]

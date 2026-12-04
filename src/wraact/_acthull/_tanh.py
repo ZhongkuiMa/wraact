@@ -5,8 +5,8 @@ __all__ = ["TanhHull"]
 
 from numpy import ndarray
 
+from wraact._acthull._sshape import SShapeHull
 from wraact._functions import dtanh_np, tanh_np
-from wraact.acthull._sshape import SShapeHull
 
 
 class TanhHull(SShapeHull):

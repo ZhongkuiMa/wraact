@@ -6,9 +6,9 @@ __all__ = ["ELUHull"]
 import numpy as np
 from numpy import ndarray
 
+from wraact._acthull._relulike import ReLULikeHull
 from wraact._constants import ELU_MAX_AUX_POINT, MIN_DLP_ANGLE
 from wraact._functions import delu_np, elu_np
-from wraact.acthull._relulike import ReLULikeHull
 
 
 class ELUHull(ReLULikeHull):

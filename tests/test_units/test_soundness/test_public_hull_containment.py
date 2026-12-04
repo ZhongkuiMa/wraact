@@ -107,12 +107,23 @@ def test_elu_hulls_contain_wide_crossing_domain(hull):
 
 @pytest.mark.parametrize(
     "hull_class",
-    [MaxPoolHull, MaxPoolHullDLP, MaxPoolHullWithOneY, MaxPoolHullDLPWithOneY],
+    [MaxPoolHull, MaxPoolHullWithOneY],
 )
 def test_maxpool_public_hulls_contain_asymmetric_graph(hull_class):
-    """Check exact and compatibility MaxPool surfaces on an asymmetric box."""
+    """Check exact MaxPool surfaces on an asymmetric signed box."""
     lb = np.array([-3.0, -0.5, 0.2])
     ub = np.array([0.3, 1.7, 2.5])
+    constraints = hull_class().cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
+    x = _sample_box(lb, ub)
+
+    _assert_contains(constraints, x, np.max(x, axis=1, keepdims=True))
+
+
+@pytest.mark.parametrize("hull_class", [MaxPoolHullDLP, MaxPoolHullDLPWithOneY])
+def test_maxpool_dlp_hulls_contain_non_negative_graph(hull_class):
+    """Check the DLP surfaces on their required non-negative domain."""
+    lb = np.array([0.2, 0.5, 0.1])
+    ub = np.array([2.0, 3.0, 1.5])
     constraints = hull_class().cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
     x = _sample_box(lb, ub)
 

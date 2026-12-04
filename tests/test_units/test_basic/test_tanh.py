@@ -33,7 +33,7 @@ import pytest
 from tests.test_units.test_templates import BaseSoundnessTest
 
 # Import the actual hull class
-from wraact.acthull import TanhHull
+from wraact._acthull import TanhHull
 
 
 def tanh_np(x):

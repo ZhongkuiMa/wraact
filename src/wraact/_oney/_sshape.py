@@ -10,10 +10,10 @@ from typing import Literal
 import numpy as np
 from numpy import ndarray
 
+from wraact._acthull import SShapeHull
+from wraact._acthull._utils import cal_mn_constrs_with_one_y_dlp
 from wraact._enums import TopKSelector
-from wraact.acthull import SShapeHull
-from wraact.acthull._utils import cal_mn_constrs_with_one_y_dlp
-from wraact.oney._act import ActHullWithOneY
+from wraact._oney._act import ActHullWithOneY
 
 
 class SShapeHullWithOneY(ActHullWithOneY, SShapeHull, ABC):

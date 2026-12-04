@@ -15,12 +15,17 @@ __docformat__ = "restructuredtext"
 import numpy as np
 import pytest
 
-from wraact._exceptions import DegeneratedError, NotConvergedError
+from wraact import DegeneratedError, MaxPoolHull, MaxPoolHullDLP, NotConvergedError
 from wraact._tangent_lines import (
     get_second_tangent_line_sigmoid_np,
     get_second_tangent_line_tanh_np,
 )
-from wraact.acthull import MaxPoolHullDLP
+
+
+@pytest.fixture
+def max_pool_hull_dlp():
+    """Return the DLP MaxPool method for its focused edge cases."""
+    return MaxPoolHullDLP(if_cal_multi_neuron_constrs=True)
 
 
 class TestDegeneratePolytopeExceptions:
@@ -148,10 +153,10 @@ class TestMaxPoolEdgeCases:
         ub = np.array([1.0, 1.0, 1.0])
 
         # First call - populates cache for dimension 3
-        c1 = MaxPoolHullDLP.cal_sn_constrs(lb, ub)
+        c1 = MaxPoolHull.cal_sn_constrs(lb, ub)
 
         # Second call - retrieves from cache
-        c2 = MaxPoolHullDLP.cal_sn_constrs(lb, ub)
+        c2 = MaxPoolHull.cal_sn_constrs(lb, ub)
 
         # Should be identical
         np.testing.assert_array_equal(c1, c2)
@@ -161,15 +166,15 @@ class TestMaxPoolEdgeCases:
         # Test dimension 2
         lb2 = np.array([-1.0, -1.0])
         ub2 = np.array([1.0, 1.0])
-        c2_first = MaxPoolHullDLP.cal_sn_constrs(lb2, ub2)
-        c2_second = MaxPoolHullDLP.cal_sn_constrs(lb2, ub2)
+        c2_first = MaxPoolHull.cal_sn_constrs(lb2, ub2)
+        c2_second = MaxPoolHull.cal_sn_constrs(lb2, ub2)
         np.testing.assert_array_equal(c2_first, c2_second)
 
         # Test dimension 4
         lb4 = np.array([-1.0, -1.0, -1.0, -1.0])
         ub4 = np.array([1.0, 1.0, 1.0, 1.0])
-        c4_first = MaxPoolHullDLP.cal_sn_constrs(lb4, ub4)
-        c4_second = MaxPoolHullDLP.cal_sn_constrs(lb4, ub4)
+        c4_first = MaxPoolHull.cal_sn_constrs(lb4, ub4)
+        c4_second = MaxPoolHull.cal_sn_constrs(lb4, ub4)
         np.testing.assert_array_equal(c4_first, c4_second)
 
     def test_maxpool_single_vertex_constant_function(self, max_pool_hull_dlp):
@@ -207,7 +212,7 @@ class TestMaxPoolEdgeCases:
         - Lines 156-162 in acthull/_maxpool.py: Single piece simplification
         """
         # Extreme asymmetry: x0 always dominates
-        lb = np.array([10.0, -0.1, -0.1])
+        lb = np.array([10.0, 0.0, 0.0])
         ub = np.array([20.0, 0.1, 0.1])
 
         hull = max_pool_hull_dlp
@@ -220,7 +225,7 @@ class TestMaxPoolEdgeCases:
     def test_maxpool_single_piece_4d(self, max_pool_hull_dlp):
         """Test 4D case with one dimension clearly dominant."""
         # First dimension always largest
-        lb = np.array([100.0, -1.0, -1.0, -1.0])
+        lb = np.array([100.0, 0.0, 0.0, 0.0])
         ub = np.array([200.0, 1.0, 1.0, 1.0])
 
         hull = max_pool_hull_dlp
@@ -232,7 +237,7 @@ class TestMaxPoolEdgeCases:
     def test_maxpool_narrow_bounds_many_dimensions(self, max_pool_hull_dlp):
         """Test MaxPool with many dimensions where most are narrow."""
         # Only first dimension varies significantly
-        lb = np.array([-100.0, -1e-6, -1e-6, -1e-6, -1e-6])
+        lb = np.zeros(5)
         ub = np.array([100.0, 1e-6, 1e-6, 1e-6, 1e-6])
 
         hull = max_pool_hull_dlp

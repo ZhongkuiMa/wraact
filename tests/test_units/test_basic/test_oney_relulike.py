@@ -9,7 +9,7 @@ __docformat__ = "restructuredtext"
 import numpy as np
 import pytest
 
-from wraact.oney import ReLUHullWithOneY, ReLULikeHullWithOneY
+from wraact._oney import ReLUHullWithOneY, ReLULikeHullWithOneY
 
 
 class TestReLULikeHullWithOneYInheritance:

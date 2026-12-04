@@ -9,9 +9,9 @@ from typing import ClassVar, Literal
 import numpy as np
 from numpy import ndarray
 
+from wraact._acthull._act import ActHull
+from wraact._acthull._utils import cal_mn_constrs_with_one_y_dlp
 from wraact._constants import MIN_DLP_ANGLE
-from wraact.acthull._act import ActHull
-from wraact.acthull._utils import cal_mn_constrs_with_one_y_dlp
 
 
 class SShapeHull(ActHull, ABC):

@@ -3,8 +3,8 @@
 __docformat__ = "restructuredtext"
 __all__ = ["TanhHullWithOneY"]
 
-from wraact.acthull import TanhHull
-from wraact.oney._sshape import SShapeHullWithOneY
+from wraact._acthull import TanhHull
+from wraact._oney._sshape import SShapeHullWithOneY
 
 
 class TanhHullWithOneY(SShapeHullWithOneY, TanhHull):

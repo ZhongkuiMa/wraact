@@ -26,7 +26,7 @@ To test a new activation function (e.g., LeakyReLU):
 
        @pytest.fixture
        def hull_class_to_test(self):
-           from wraact.acthull import LeakyReLUHull
+           from wraact._acthull import LeakyReLUHull
            return LeakyReLUHull
 
 3. All soundness tests will automatically run for LeakyReLU
@@ -62,7 +62,7 @@ class BaseSoundnessTest:
         """Override this to return the hull class.
 
         Example:
-            from wraact.acthull import ReLUHull
+            from wraact._acthull import ReLUHull
             return ReLUHull
         """
         raise NotImplementedError("Subclasses must implement hull_class_to_test fixture")

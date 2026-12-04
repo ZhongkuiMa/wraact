@@ -6,10 +6,10 @@ __all__ = ["ReLUHullWithOneY"]
 import numpy as np
 from numpy import ndarray
 
+from wraact._acthull import ReLUHull
 from wraact._constants import TOLERANCE
 from wraact._enums import TopKSelector
-from wraact.acthull import ReLUHull
-from wraact.oney._relulike import ReLULikeHullWithOneY
+from wraact._oney._relulike import ReLULikeHullWithOneY
 
 
 class ReLUHullWithOneY(ReLULikeHullWithOneY, ReLUHull):

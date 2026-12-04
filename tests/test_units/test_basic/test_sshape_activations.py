@@ -24,8 +24,8 @@ __docformat__ = "restructuredtext"
 import numpy as np
 import pytest
 
-from wraact.acthull import SigmoidHull, TanhHull
-from wraact.oney import SigmoidHullWithOneY, TanhHullWithOneY
+from wraact._acthull import SigmoidHull, TanhHull
+from wraact._oney import SigmoidHullWithOneY, TanhHullWithOneY
 
 
 def sigmoid_np(x):

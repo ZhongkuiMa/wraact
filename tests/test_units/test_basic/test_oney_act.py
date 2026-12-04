@@ -8,7 +8,7 @@ __docformat__ = "restructuredtext"
 import numpy as np
 import pytest
 
-from wraact.oney import (
+from wraact._oney import (
     ELUHullWithOneY,
     LeakyReLUHullWithOneY,
     MaxPoolHullWithOneY,

@@ -19,7 +19,7 @@ Usage Pattern:
 Example:
 --------
 from test_templates import BaseSoundnessTest
-from wraact.acthull import LeakyReLUHull
+from wraact._acthull import LeakyReLUHull
 import numpy as np
 
 class TestLeakyReLUSoundness(BaseSoundnessTest):

@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from wraact import _constants
-from wraact.acthull import ELUHull, LeakyReLUHull, MaxPoolHullDLP, ReLUHull
+from wraact._acthull import ELUHull, LeakyReLUHull, MaxPoolHull, ReLUHull
 
 
 class TestMaxPoolCacheHit:
@@ -24,8 +24,8 @@ class TestMaxPoolCacheHit:
     )
     def test_cache_hit(self, lb, ub):
         """Test cache retrieval on second call with same dimension."""
-        c1 = MaxPoolHullDLP.cal_sn_constrs(lb, ub)
-        c2 = MaxPoolHullDLP.cal_sn_constrs(lb, ub)
+        c1 = MaxPoolHull.cal_sn_constrs(lb, ub)
+        c2 = MaxPoolHull.cal_sn_constrs(lb, ub)
 
         np.testing.assert_array_equal(c1, c2)
 
@@ -108,7 +108,7 @@ class TestMaxPoolSingleVertex:
     )
     def test_single_vertex(self, lb, ub, scenario):
         """Test MaxPool with single vertex (constant function)."""
-        hull = MaxPoolHullDLP(if_cal_multi_neuron_constrs=True)
+        hull = MaxPoolHull(if_cal_multi_neuron_constrs=True)
         constraints = hull.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
 
         assert isinstance(constraints, np.ndarray)
@@ -130,7 +130,7 @@ class TestMaxPoolSinglePiece:
     )
     def test_single_piece(self, lb, ub, scenario):
         """Test DLP where only one piece is ever maximum."""
-        hull = MaxPoolHullDLP(if_cal_multi_neuron_constrs=True)
+        hull = MaxPoolHull(if_cal_multi_neuron_constrs=True)
         constraints = hull.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
 
         assert isinstance(constraints, np.ndarray)

@@ -27,7 +27,7 @@ import pytest
 from tests.test_units.test_templates import BaseSoundnessTest
 
 # Import the actual hull class
-from wraact.acthull import ELUHull
+from wraact._acthull import ELUHull
 
 
 def elu_np(x):

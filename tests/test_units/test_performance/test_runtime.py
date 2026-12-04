@@ -19,10 +19,11 @@ import time
 import numpy as np
 import pytest
 
-from wraact.acthull import MaxPoolHull, MaxPoolHullDLP
-from wraact.oney import (
+from wraact import (
     ELUHullWithOneY,
     LeakyReLUHullWithOneY,
+    MaxPoolHull,
+    MaxPoolHullDLP,
     MaxPoolHullDLPWithOneY,
     MaxPoolHullWithOneY,
     ReLUHullWithOneY,
@@ -262,7 +263,7 @@ class TestRuntimeScaling:
         Uses 10 warmup iterations + 20 measurements with percentile-based threshold.
         """
         hull = MaxPoolHullDLP()
-        lb = np.full(dim, -1.0)
+        lb = np.zeros(dim)
         ub = np.full(dim, 1.0)
 
         # Warm up with 10 iterations
@@ -372,7 +373,7 @@ class TestWithOneYPerformance:
 
         Uses 10 warmup iterations + 20 measurements with median for stability.
         """
-        lb = np.full(dim, -1.0)
+        lb = np.zeros(dim)
         ub = np.full(dim, 1.0)
 
         # Full hull warmup
@@ -611,7 +612,7 @@ class TestWithOneYPerformance:
         - 3D: ~1.0x (minimal improvement)
         - 4D: ~1.0x (minimal improvement)
         """
-        lb = np.full(dim, -1.0)
+        lb = np.zeros(dim)
         ub = np.full(dim, 1.0)
 
         # Full hull

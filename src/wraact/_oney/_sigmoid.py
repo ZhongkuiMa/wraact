@@ -3,8 +3,8 @@
 __docformat__ = "restructuredtext"
 __all__ = ["SigmoidHullWithOneY"]
 
-from wraact.acthull import SigmoidHull
-from wraact.oney._sshape import SShapeHullWithOneY
+from wraact._acthull import SigmoidHull
+from wraact._oney._sshape import SShapeHullWithOneY
 
 
 class SigmoidHullWithOneY(SShapeHullWithOneY, SigmoidHull):

@@ -16,8 +16,8 @@ __docformat__ = "restructuredtext"
 import numpy as np
 import pytest
 
+from wraact._acthull import ELUHull, LeakyReLUHull, MaxPoolHull, ReLUHull, SigmoidHull, TanhHull
 from wraact._functions import elu_np, leakyrelu_np, relu_np, sigmoid_np
-from wraact.acthull import ELUHull, LeakyReLUHull, MaxPoolHull, ReLUHull, SigmoidHull, TanhHull
 
 
 class TestReLUSoundness:

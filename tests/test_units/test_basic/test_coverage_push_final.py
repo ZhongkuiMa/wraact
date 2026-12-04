@@ -13,17 +13,19 @@ __docformat__ = "restructuredtext"
 import numpy as np
 import pytest
 
-from wraact import DegeneratedError
+from wraact import (
+    DegeneratedError,
+    LeakyReLUHull,
+    LeakyReLUHullWithOneY,
+    MaxPoolHullDLP,
+    MaxPoolHullWithOneY,
+    ReLUHull,
+    SigmoidHullWithOneY,
+)
 from wraact._tangent_lines import (
     get_parallel_tangent_line_sigmoid_np,
     get_parallel_tangent_line_tanh_np,
     get_second_tangent_line_tanh_np,
-)
-from wraact.acthull import LeakyReLUHull, MaxPoolHull, MaxPoolHullDLP, ReLUHull
-from wraact.oney import (
-    LeakyReLUHullWithOneY,
-    MaxPoolHullWithOneY,
-    SigmoidHullWithOneY,
 )
 
 
@@ -58,7 +60,10 @@ class TestMaxPoolDLPRemainingCoverage:
             lb = -np.ones(dim)
             ub = np.ones(dim)
 
-            hull = MaxPoolHullDLP(if_cal_single_neuron_constrs=True)
+            hull = MaxPoolHullDLP(
+                if_cal_single_neuron_constrs=True,
+                if_cal_multi_neuron_constrs=False,
+            )
             constraints = hull.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
 
             # Should have d+2 columns for OneY-like format
@@ -76,7 +81,7 @@ class TestMaxPoolDLPRemainingCoverage:
         ub = np.array([1.0, 1.0, 1.0])
 
         # Standard version
-        hull_std = MaxPoolHull(if_cal_multi_neuron_constrs=True)
+        hull_std = MaxPoolHullDLP(if_cal_multi_neuron_constrs=True)
         constraints_std = hull_std.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
         assert constraints_std is not None
 
@@ -91,7 +96,7 @@ class TestMaxPoolDLPRemainingCoverage:
         hull = MaxPoolHullDLP(if_cal_multi_neuron_constrs=True)
 
         # Bounds that are close together
-        lb = np.array([-0.1, -0.1])
+        lb = np.array([0.0, 0.0])
         ub = np.array([0.1, 0.1])
 
         # May trigger degenerate handling

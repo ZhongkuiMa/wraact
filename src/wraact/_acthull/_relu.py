@@ -8,9 +8,9 @@ from typing import ClassVar
 import numpy as np
 from numpy import ndarray
 
+from wraact._acthull._relulike import ReLULikeHull
 from wraact._constants import TOLERANCE
 from wraact._functions import drelu_np, relu_np
-from wraact.acthull._relulike import ReLULikeHull
 
 
 class ReLUHull(ReLULikeHull):

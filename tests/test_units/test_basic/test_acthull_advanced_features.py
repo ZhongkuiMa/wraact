@@ -13,7 +13,7 @@ import numpy as np
 import pytest
 
 from wraact import _constants
-from wraact.acthull._act import ActHull
+from wraact._acthull._act import ActHull
 
 
 class TestActHullDoubleOrders:

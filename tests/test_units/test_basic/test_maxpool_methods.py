@@ -1,0 +1,52 @@
+"""Behavioral contracts separating the public MaxPool hull methods."""
+
+__docformat__ = "restructuredtext"
+
+import numpy as np
+import pytest
+
+from wraact import MaxPoolHull, MaxPoolHullDLP, UnsupportedDomainError
+
+
+def test_dlp_rejects_signed_input_polytope() -> None:
+    """Keep the DLP non-negative-domain precondition visible to callers."""
+    lb = np.array([-0.1, 0.2, 0.3])
+    ub = np.array([1.0, 1.2, 1.3])
+
+    with pytest.raises(UnsupportedDomainError, match="requires a non-negative input polytope"):
+        MaxPoolHullDLP().cal_hull(
+            input_lower_bounds=lb,
+            input_upper_bounds=ub,
+        )
+
+
+def test_dlp_and_direct_methods_emit_distinct_constraints() -> None:
+    """Prevent a named MaxPool method from silently routing to the other one."""
+    lb = np.array([0.2, 0.5, 0.1])
+    ub = np.array([2.0, 3.0, 1.5])
+
+    dlp = MaxPoolHullDLP().cal_hull(
+        input_lower_bounds=lb,
+        input_upper_bounds=ub,
+    )
+    direct = MaxPoolHull().cal_hull(
+        input_lower_bounds=lb,
+        input_upper_bounds=ub,
+    )
+
+    assert dlp.shape == direct.shape
+    assert not np.allclose(dlp, direct)
+
+
+def test_dlp_contains_corner_that_exposes_piece_orientation() -> None:
+    """Keep affine-piece values oriented independently of H-rep row signs."""
+    lb = np.array([0.2, 0.5, 0.1])
+    ub = np.array([2.0, 3.0, 1.5])
+    constraints = MaxPoolHullDLP().cal_hull(
+        input_lower_bounds=lb,
+        input_upper_bounds=ub,
+    )
+    x = np.array([0.2, 3.0, 0.1])
+    point = np.append(x, np.max(x))
+
+    assert np.min(constraints[:, 0] + constraints[:, 1:] @ point) >= -1e-8

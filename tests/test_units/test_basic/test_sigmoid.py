@@ -32,7 +32,7 @@ import pytest
 from tests.test_units.test_templates import BaseSoundnessTest
 
 # Import the actual hull class
-from wraact.acthull import SigmoidHull
+from wraact._acthull import SigmoidHull
 
 
 def sigmoid_np(x):

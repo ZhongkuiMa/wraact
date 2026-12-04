@@ -13,9 +13,9 @@ from typing import Literal
 import numpy as np
 from numpy import ndarray
 
+from wraact._acthull import ActHull
 from wraact._constants import TOLERANCE
 from wraact._enums import TopKSelector
-from wraact.acthull import ActHull
 
 
 class ActHullWithOneY(ActHull, ABC):

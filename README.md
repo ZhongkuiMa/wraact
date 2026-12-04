@@ -75,14 +75,14 @@ Each activation has a full hull class and a `WithOneY` variant that extends one 
 | `ELUHull` | `ELUHullWithOneY` | ELU |
 | `LeakyReLUHull` | `LeakyReLUHullWithOneY` | LeakyReLU |
 | `MaxPoolHull` | `MaxPoolHullWithOneY` | max pooling |
-| `MaxPoolHullDLP` | `MaxPoolHullDLPWithOneY` | compatibility API; currently uses the exact MaxPool hull |
+| `MaxPoolHullDLP` | `MaxPoolHullDLPWithOneY` | two-piece MaxPool upper envelope; non-negative inputs only |
 
-Base classes `ActHull` and `ActHullWithOneY` support subclassing for custom activations. Intermediate bases `ReLULikeHull`, `SShapeHull` (and their `WithOneY` counterparts) handle piecewise-linear and S-shaped families. Use `cal_mn_constrs_with_one_y_dlp` for direct multi-neuron constraint computation with the DLP method.
+Base classes `ActHull` and `ActHullWithOneY` support subclassing for custom activations. Intermediate bases `ReLULikeHull`, `SShapeHull` (and their `WithOneY` counterparts) handle piecewise-linear and S-shaped families.
 
-The historical MaxPool group-sum DLP construction is quarantined because it
-was not sound for arbitrary signed inputs. The DLP-named compatibility classes
-delegate to `MaxPoolHull` until a replacement has both a proof and strict graph-
-containment tests. See [docs/SOUNDNESS.md](docs/SOUNDNESS.md).
+The MaxPool DLP construction requires a non-negative input polytope. It raises
+`UnsupportedDomainError` when that precondition is not met; use `MaxPoolHull`
+for signed domains. The two classes are distinct algorithms, not compatibility
+aliases. See [docs/SOUNDNESS.md](docs/SOUNDNESS.md).
 
 ### Two Usage Modes
 
@@ -116,8 +116,8 @@ src/wraact/
 ├── _exceptions.py       # DegeneratedError and custom exceptions
 ├── _functions.py        # Activation function implementations
 ├── _tangent_lines.py    # Tangent line computation utilities
-├── acthull/             # Full hull classes (ActHull -> per-activation)
-└── oney/                # Single-output WithOneY variants
+├── _acthull/            # Private full-hull implementations
+└── _oney/               # Private single-output implementations
 ```
 
 ## Contributing

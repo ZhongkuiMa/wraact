@@ -3,8 +3,8 @@
 __docformat__ = "restructuredtext"
 __all__ = ["ELUHullWithOneY"]
 
-from wraact.acthull import ELUHull
-from wraact.oney._relulike import ReLULikeHullWithOneY
+from wraact._acthull import ELUHull
+from wraact._oney._relulike import ReLULikeHullWithOneY
 
 
 class ELUHullWithOneY(ReLULikeHullWithOneY, ELUHull):

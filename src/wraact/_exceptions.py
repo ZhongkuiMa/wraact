@@ -1,7 +1,7 @@
 """Custom exceptions for wraact hull computations."""
 
 __docformat__ = "restructuredtext"
-__all__ = ["DegeneratedError", "NotConvergedError"]
+__all__ = ["DegeneratedError", "NotConvergedError", "UnsupportedDomainError"]
 
 
 class DegeneratedError(Exception):
@@ -33,3 +33,10 @@ class NotConvergedError(Exception):
     def __str__(self):
         """Return string representation."""
         return f"{self.__class__.__name__}: {super().__str__()}"
+
+
+class UnsupportedDomainError(Exception):
+    """Report a valid domain outside a hull method's declared preconditions.
+
+    :param message: Human-readable explanation of the unsupported domain.
+    """

@@ -5,7 +5,7 @@ __docformat__ = "restructuredtext"
 import numpy as np
 
 from wraact import TopKSelector
-from wraact.oney._act import ActHullWithOneY
+from wraact._oney._act import ActHullWithOneY
 
 
 def _make_constrs(n: int, k: int, seed: int = 0) -> np.ndarray:

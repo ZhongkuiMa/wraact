@@ -8,14 +8,16 @@ from pathlib import Path
 
 import numpy as np
 
-from wraact._exceptions import DegeneratedError
-from wraact.acthull import (
+from wraact import (
+    DegeneratedError,
     ELUHull,
     LeakyReLUHull,
+    MaxPoolHull,
     MaxPoolHullDLP,
     ReLUHull,
     SigmoidHull,
     TanhHull,
+    UnsupportedDomainError,
 )
 
 # Configuration
@@ -88,13 +90,22 @@ def generate_random_polytope(dim: int, strategy: str) -> tuple:
 def fuzz_activations() -> list:
     """Fuzz all activation hull types."""
     hulls: list[
-        type[ReLUHull | SigmoidHull | TanhHull | ELUHull | LeakyReLUHull | MaxPoolHullDLP]
+        type[
+            ReLUHull
+            | SigmoidHull
+            | TanhHull
+            | ELUHull
+            | LeakyReLUHull
+            | MaxPoolHull
+            | MaxPoolHullDLP
+        ]
     ] = [
         ReLUHull,
         SigmoidHull,
         TanhHull,
         ELUHull,
         LeakyReLUHull,
+        MaxPoolHull,
         MaxPoolHullDLP,
     ]
 
@@ -185,6 +196,10 @@ def fuzz_activations() -> list:
             exc_type = "ValueError"
             exception_counts[exc_type] = exception_counts.get(exc_type, 0) + 1
             # Usually input validation - less interesting
+
+        except UnsupportedDomainError:
+            exc_type = "UnsupportedDomainError"
+            exception_counts[exc_type] = exception_counts.get(exc_type, 0) + 1
 
         if i % 1000 == 0:
             print(f"Iteration {i}: Found {len(edge_cases)} edge cases")
