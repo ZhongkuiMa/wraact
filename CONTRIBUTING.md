@@ -27,8 +27,8 @@ python -m pip install -e ".[dev]"
 python -m pre_commit install
 ```
 
-In a POVA fleet checkout, activate the root-managed environment and run
-`../install-editable.sh` from the repository root instead. Do not replace its
+In a POVA fleet checkout, activate the root-managed environment, return to the
+repository root, and run `./install-editable.sh` instead. Do not replace its
 generated hook with a bare `pre-commit install`.
 
 ## Checks
