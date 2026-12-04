@@ -86,6 +86,7 @@ class MaxPoolHullDLPWithOneY(ReLULikeHullWithOneY, MaxPoolHullDLP):
         :param lb: Lower bounds per dimension.
         :param ub: Upper bounds per dimension.
         :param n_output_constrs: Number of output constraints to return.
+        :param topk_selector: Constraint ranking policy.
         :return: Top-k multi-neuron constraints. Shape: ``_, d+1``.
         """
         c = MaxPoolHullDLP.cal_mn_constrs(c, v, lb, ub)
@@ -98,6 +99,11 @@ class MaxPoolHullWithOneY(MaxPoolHullDLPWithOneY, MaxPoolHull):
 
     Please refer to :class:`MaxPoolHullDLPWithOneY` and :class:`MaxPoolHull`
     for details.
+
+    :param dtype_cdd: CDD arithmetic mode: ``"float"`` or ``"fraction"``.
+    :param n_output_constraints: Maximum number of ranked output constraints
+        to retain.
+    :param topk_selector: Ranking rule used to select retained constraints.
     """
 
     @classmethod
