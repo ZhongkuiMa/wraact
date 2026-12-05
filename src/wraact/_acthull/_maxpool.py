@@ -276,7 +276,9 @@ class MaxPoolHullDLP(_MaxPoolHullCommon):
         envelope_values = np.max(piece_values, axis=0, keepdims=True)
         piece_gaps = (envelope_values - piece_values)[None, :, :]
         with np.errstate(divide="ignore", invalid="ignore"):
-            beta = np.where(piece_gaps > TOLERANCE, constr_values / piece_gaps, np.inf)
+            # Every vertex with a positive gap bounds beta; a 1e-4 cut-off here
+            # silently dropped binding vertices and admitted graph points.
+            beta = np.where(piece_gaps > 0.0, constr_values / piece_gaps, np.inf)
         beta = np.min(beta, axis=2)
         if np.isinf(np.max(beta)):
             raise DegeneratedError("DLP pieces do not alternate on the input polytope.")

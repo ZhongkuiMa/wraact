@@ -55,6 +55,19 @@ class SShapeHullWithOneY(ActHullWithOneY, SShapeHull, ABC):
 
         return c_mn, dtype_cdd
 
+    def cal_sn_constrs(  # type: ignore[override]
+        self,
+        lb: ndarray,
+        ub: ndarray,
+    ) -> ndarray:
+        """Compute interval constraints for the first output only.
+
+        :param lb: Lower bounds per input dimension. Shape: ``d,``.
+        :param ub: Upper bounds per input dimension. Shape: ``d,``.
+        :return: Single-output interval constraints. Shape: ``2, d+2``.
+        """
+        return self._get_one_y_interval_constrs(lb.shape[0], lb, ub)
+
     @classmethod
     def _get_one_y_output_range_constrs(cls, dim: int) -> ndarray:
         """Return conservative single-output constraints from the activation codomain."""

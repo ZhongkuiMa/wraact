@@ -250,8 +250,9 @@ class SShapeHull(ActHull, ABC):
         :return: The auxiliary lines, auxiliary point, and the single-neuron
             constraints.
         """
-        if np.allclose(xli, xui):
-            # Handle the degenerate case
+        if xli == xui:
+            # Handle the exact singleton only: tangent lines anchored at xli are
+            # not sound on a short non-degenerate interval where f is concave.
             c1 = np.zeros((1, idx + dim + 2), dtype=np.float64)
             c2 = np.zeros((1, idx + dim + 2), dtype=np.float64)
             c1[:, 0] = [-kli * xli + yli]

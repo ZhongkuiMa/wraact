@@ -174,3 +174,108 @@ def test_maxpool_dlp_hulls_contain_non_negative_graph(hull_class):
     x = _sample_box(lb, ub)
 
     _assert_contains(constraints, x, np.max(x, axis=1, keepdims=True))
+
+
+def _polygon_constraints(vertices: np.ndarray) -> np.ndarray:
+    """Return ``b + A x >= 0`` rows for a convex polygon given in cyclic order."""
+    center = vertices.mean(axis=0)
+    rows = []
+    for start, end in zip(vertices, np.roll(vertices, -1, axis=0), strict=True):
+        normal = np.array([-(end - start)[1], (end - start)[0]])
+        offset = -normal @ start
+        if offset + normal @ center < 0:
+            normal, offset = -normal, -offset
+        rows.append(np.r_[offset, normal])
+    return np.asarray(rows)
+
+
+def _sample_polygon(vertices: np.ndarray) -> np.ndarray:
+    """Return deterministic convex combinations plus the polygon vertices."""
+    rng = np.random.default_rng(20261205)
+    weights = rng.dirichlet(np.ones(len(vertices)), size=4096)
+    return np.vstack((weights @ vertices, vertices))
+
+
+@pytest.mark.parametrize(
+    "hull",
+    [
+        pytest.param(ELUHull(if_cal_single_neuron_constrs=False), id="multi"),
+        pytest.param(ELUHull(), id="combined"),
+    ],
+)
+def test_elu_hull_contains_graph_with_vertex_on_dlp_kink(hull):
+    """A polytope vertex exactly at the DLP kink keeps its true output value."""
+    # The DLP kink is min(mid, -1.25) = -1.25, which is a polytope vertex.
+    vertices = np.array([[-2.0, -2.0], [-0.5, -2.0], [-1.25, 1.0], [-2.0, 1.0]])
+    constraints = hull.cal_hull(
+        input_constrs=_polygon_constraints(vertices),
+        input_lower_bounds=vertices.min(axis=0),
+        input_upper_bounds=vertices.max(axis=0),
+    )
+    x = _sample_polygon(vertices)
+
+    _assert_contains(constraints, x, elu_np(x))
+
+
+@pytest.mark.parametrize(
+    ("hull_class", "lb", "ub", "one_y"),
+    [
+        pytest.param(ReLUHull, [-1.0, -1.0], [1.0, -5e-5], False, id="full-last-dim"),
+        pytest.param(ReLUHullWithOneY, [-1.0, -1.0], [-5e-5, 1.0], True, id="one-y-first-dim"),
+    ],
+)
+def test_relu_hulls_contain_graph_with_sub_tolerance_bounds(hull_class, lb, ub, one_y):
+    """Vertices with tiny non-zero coordinates still constrain the hull."""
+    lb, ub = np.asarray(lb), np.asarray(ub)
+    constraints = hull_class().cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
+    x = _sample_box(lb, ub)
+
+    _assert_contains(constraints, x, relu_np(x[:, :1] if one_y else x))
+
+
+@pytest.mark.parametrize(
+    ("hull_class", "activation"),
+    [
+        pytest.param(SigmoidHullWithOneY, sigmoid_np, id="sigmoid"),
+        pytest.param(TanhHullWithOneY, tanh_np, id="tanh"),
+    ],
+)
+def test_sshape_one_y_full_singleton_keeps_one_y_layout(hull_class, activation):
+    """A singleton domain must not leak the elementwise ``(2d, 2d+1)`` layout."""
+    lb = ub = np.full(3, 0.7)
+    constraints = hull_class().cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
+
+    assert constraints.shape == (2, 5)
+    _assert_contains(constraints, lb.reshape(1, -1), activation(lb[:1]).reshape(1, 1))
+
+
+@pytest.mark.parametrize(
+    ("hull_class", "activation"),
+    [
+        pytest.param(SigmoidHull, sigmoid_np, id="sigmoid"),
+        pytest.param(TanhHull, tanh_np, id="tanh"),
+        pytest.param(SigmoidHullWithOneY, sigmoid_np, id="sigmoid-one-y"),
+        pytest.param(TanhHullWithOneY, tanh_np, id="tanh-one-y"),
+    ],
+)
+def test_sshape_hulls_contain_short_concave_interval(hull_class, activation):
+    """A short but non-singleton interval must not use singleton tangents."""
+    lb = np.array([2.0])
+    ub = np.array([2.0 + 1.8e-5])
+    constraints = hull_class().cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
+    x = np.linspace(lb, ub, 2001)
+    points = np.hstack((x, activation(x)))
+
+    # Strict: the former singleton path violated this interval by about 1e-11.
+    assert np.min(constraints[:, :1] + constraints[:, 1:] @ points.T) >= -1e-15
+
+
+@pytest.mark.parametrize("hull_class", [MaxPoolHullDLP, MaxPoolHullDLPWithOneY])
+def test_maxpool_dlp_hulls_contain_graph_with_sub_tolerance_piece_gap(hull_class):
+    """Vertices whose DLP piece gap is tiny but positive still bound beta."""
+    lb = np.array([0.0, 5e-5])
+    ub = np.array([1.87788678, 1.87793678])
+    constraints = hull_class().cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
+    x = _sample_box(lb, ub)
+
+    _assert_contains(constraints, x, np.max(x, axis=1, keepdims=True))

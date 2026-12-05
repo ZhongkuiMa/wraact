@@ -70,6 +70,11 @@ def cal_mn_constrs_with_one_y_dlp(
 
     ll, lr = aux_lines[[[0], [1]]] if is_convex else aux_lines[[[1], [0]]]
 
+    # Vertices exactly at the kink lie on both lines; they still need their
+    # output coordinate, but impose no constraint on beta.
+    mask_vk = ~(mask_vl | mask_vr)
+    if np.any(mask_vk):
+        v[mask_vk, -1] = np.matmul(v[mask_vk], ll.T).T
     vl, vr = v[mask_vl], v[mask_vr]
     v[mask_vl, -1], v[mask_vr, -1] = np.matmul(vl, ll.T).T, np.matmul(vr, lr.T).T
     vl, vr = v[mask_vl], v[mask_vr]

@@ -7,7 +7,6 @@ import numpy as np
 from numpy import ndarray
 
 from wraact._acthull._relulike import ReLULikeHull
-from wraact._constants import TOLERANCE
 from wraact._functions import drelu_np, relu_np
 
 
@@ -102,7 +101,9 @@ class ReLUHull(ReLULikeHull):
         dim = c.shape[1] - 1
 
         v = np.transpose(v)
-        mask_xp, mask_xn = (v > TOLERANCE), (v < -TOLERANCE)
+        # Classify by exact sign: a vertex with a tiny non-zero coordinate still
+        # constrains beta; non-finite ratios are rejected by ``cal_hull``.
+        mask_xp, mask_xn = (v > 0.0), (v < 0.0)
         if not np.any(mask_xp) and not np.any(mask_xn):
             raise RuntimeError("The vertices should not all positive or all negative.")
 

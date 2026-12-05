@@ -7,7 +7,6 @@ import numpy as np
 from numpy import ndarray
 
 from wraact._acthull import ReLUHull
-from wraact._constants import TOLERANCE
 from wraact._enums import TopKSelector
 from wraact._oney._relulike import ReLULikeHullWithOneY
 
@@ -46,7 +45,8 @@ class ReLUHullWithOneY(ReLULikeHullWithOneY, ReLUHull):
         :return: Top-k multi-neuron constraints. Shape: ``_, d+1``.
         """
         v = np.transpose(v)
-        mask_xp, mask_xn = (v > TOLERANCE), (v < -TOLERANCE)
+        # Exact sign classification; see ``ReLUHull.cal_mn_constrs``.
+        mask_xp, mask_xn = (v > 0.0), (v < 0.0)
         if not np.any(mask_xp) and not np.any(mask_xn):
             raise ArithmeticError("The vertices should not all positive or all negative.")
 
