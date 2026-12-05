@@ -358,3 +358,20 @@ def test_sshape_one_y_rows_are_upper_then_lower(
     assert constraints.shape[0] == 2 * n
     assert np.all(constraints[:n, -1] < 0)
     assert np.all(constraints[n:, -1] > 0)
+
+
+@pytest.mark.parametrize(
+    ("lower", "upper"),
+    [
+        pytest.param(17.4266, 17.5292, id="tangent-not-converged"),
+        pytest.param(17.144777847103505, 17.228631862714938, id="aux-point-outside"),
+    ],
+)
+def test_tanh_hull_contains_deeply_saturated_interval(lower, upper):
+    """Deep saturation falls back to the codomain instead of failing."""
+    lb = np.array([lower, -1.0])
+    ub = np.array([upper, 1.0])
+    constraints = TanhHull().cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
+    x = _sample_box(lb, ub)
+
+    _assert_contains(constraints, x, tanh_np(x))

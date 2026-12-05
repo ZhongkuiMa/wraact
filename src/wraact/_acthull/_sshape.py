@@ -12,6 +12,9 @@ from numpy import ndarray
 from wraact._acthull._act import ActHull
 from wraact._acthull._utils import cal_mn_constrs_with_one_y_dlp
 from wraact._constants import MIN_DLP_ANGLE
+from wraact._exceptions import NotConvergedError
+
+_SATURATED_CHORD_SLOPE = 1e-12
 
 
 class SShapeHull(ActHull, ABC):
@@ -267,7 +270,9 @@ class SShapeHull(ActHull, ABC):
             return c1, c2, None, None, c
 
         values = np.asarray([yli, yui, kli, kui, klui], dtype=np.float64)
-        if not np.all(np.isfinite(values)) or abs(float(klui)) <= np.finfo(np.float64).eps:
+        # A chord slope this flat means deep saturation, where the tangent
+        # searches lose all precision and the codomain is already tight.
+        if not np.all(np.isfinite(values)) or abs(float(klui)) <= _SATURATED_CHORD_SLOPE:
             return cls._construct_output_range_dlp(idx, dim, c, return_single_neuron_constrs)
         if kui > klui:
             resolve_case = cls._construct_dlp_case1  # type: ignore[assignment]
@@ -276,9 +281,24 @@ class SShapeHull(ActHull, ABC):
         else:
             resolve_case = cls._construct_dlp_case3  # type: ignore[assignment]
 
-        c = np.hstack((c, np.zeros((c.shape[0], 1))))
-        args = (idx, dim, xli, xui, yli, yui, kli, kui, klui, c)
-        return resolve_case(*args, return_single_neuron_constrs)
+        args = (
+            idx,
+            dim,
+            xli,
+            xui,
+            yli,
+            yui,
+            kli,
+            kui,
+            klui,
+            np.hstack((c, np.zeros((c.shape[0], 1)))),
+        )
+        try:
+            return resolve_case(*args, return_single_neuron_constrs)
+        except NotConvergedError:
+            # Deep saturation: the second-tangent search does not converge
+            # although the chord slope passes the eps check above.
+            return cls._construct_output_range_dlp(idx, dim, c, return_single_neuron_constrs)
 
     @classmethod
     def _construct_output_range_dlp(
