@@ -21,24 +21,15 @@ from wraact._oney import (
 class TestActHullWithOneYErrorHandling:
     """Test error handling in ActHullWithOneY."""
 
-    def test_leakyrelu_oney_degenerated_error_handling(self):
-        """Test ActHullWithOneY handles degenerated polytopes."""
+    def test_leakyrelu_oney_singleton_returns_exact_one_y_row(self):
+        """A full singleton domain yields one exact ``(1, d+2)`` upper row."""
         hull = LeakyReLUHullWithOneY()
-        # Constant bounds - degenerate polytope
         lb = np.array([0.5, 0.5])
         ub = np.array([0.5, 0.5])
 
-        raised = False
-        try:
-            result = hull.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
-            # If no exception, result should still be a valid array
-            assert isinstance(result, np.ndarray)
-            assert np.all(np.isfinite(result))
-        except (ValueError, RuntimeError):
-            raised = True
+        result = hull.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
 
-        # Degenerate polytope should either raise or return valid constraints
-        assert raised or isinstance(result, np.ndarray)
+        np.testing.assert_array_equal(result, np.array([[0.5, 0.0, 0.0, -1.0]]))
 
 
 class TestActHullWithOneYHighDimensional:

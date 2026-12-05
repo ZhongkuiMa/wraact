@@ -280,13 +280,8 @@ class TestReLUHullBasic:
 
         hull = relu_hull_class()
 
-        # Should either return empty array or generate bounds-based constraints
-        try:
-            result = hull.cal_hull(empty_constraints, lb, ub)
-            assert isinstance(result, np.ndarray)
-        except (ValueError, RuntimeError):
-            # It's acceptable to raise an error for empty constraints
-            pass
+        with pytest.raises(ValueError, match="at least the dimension"):
+            hull.cal_hull(empty_constraints, lb, ub)
 
     def test_bounds_consistency(self, relu_hull_class, simple_2d_box_constraints):
         """Test that bounds are consistent (lb <= ub)."""
