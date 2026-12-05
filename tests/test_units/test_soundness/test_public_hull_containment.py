@@ -279,3 +279,82 @@ def test_maxpool_dlp_hulls_contain_graph_with_sub_tolerance_piece_gap(hull_class
     x = _sample_box(lb, ub)
 
     _assert_contains(constraints, x, np.max(x, axis=1, keepdims=True))
+
+
+_MAXPOOL_HULLS = [
+    pytest.param(MaxPoolHull(), id="exact"),
+    pytest.param(MaxPoolHullWithOneY(), id="exact-one-y"),
+]
+
+
+@pytest.mark.parametrize("hull", _MAXPOOL_HULLS)
+@pytest.mark.parametrize(
+    "vertices",
+    [
+        pytest.param(
+            np.array([[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]]), id="symmetric-box"
+        ),
+        pytest.param(
+            np.array(
+                [
+                    [-0.5, -1.0],
+                    [0.5, -1.0],
+                    [1.0, -0.5],
+                    [1.0, 0.5],
+                    [0.5, 1.0],
+                    [-0.5, 1.0],
+                    [-1.0, 0.5],
+                    [-1.0, -0.5],
+                ]
+            ),
+            id="symmetric-octagon",
+        ),
+    ],
+)
+def test_maxpool_hulls_contain_graph_with_tied_beta(hull, vertices):
+    """Tied maximal betas on a symmetric polytope must not each spend the slack."""
+    # The redundant cut x1 + x2 >= -2 is tight at the corner where both
+    # coordinates tie, so two input coordinates reach the same beta.
+    constrs = np.vstack((_polygon_constraints(vertices), [2.0, 1.0, 1.0]))
+    constraints = hull.cal_hull(
+        input_constrs=constrs,
+        input_lower_bounds=vertices.min(axis=0),
+        input_upper_bounds=vertices.max(axis=0),
+    )
+    x = np.vstack((_sample_polygon(vertices), [[-1.0, -1.0]]))
+    inside = np.all(constrs[:, :1] + constrs[:, 1:] @ x.T >= -1e-12, axis=0)
+    x = x[inside]
+
+    _assert_contains(constraints, x, np.max(x, axis=1, keepdims=True))
+
+
+_SSHAPE_ONE_Y = [
+    pytest.param(SigmoidHullWithOneY, sigmoid_np, id="sigmoid"),
+    pytest.param(TanhHullWithOneY, tanh_np, id="tanh"),
+]
+
+
+@pytest.mark.parametrize(("hull_class", "activation"), _SSHAPE_ONE_Y)
+@pytest.mark.parametrize("n_output_constraints", [1, 2, 3])
+@pytest.mark.parametrize(
+    ("lb", "ub"),
+    [
+        pytest.param([0.535, -2.912, -2.542], [1.448, 0.246, 1.189], id="wide"),
+        pytest.param([-1e-8, -1.0], [1e-8, 1.0], id="near-point"),
+    ],
+)
+def test_sshape_one_y_rows_are_upper_then_lower(
+    hull_class, activation, n_output_constraints, lb, ub
+):
+    """Consumers split OneY rows by position: n upper rows, then n lower rows."""
+    lb, ub = np.asarray(lb), np.asarray(ub)
+    constraints = hull_class(n_output_constraints=n_output_constraints).cal_hull(
+        input_lower_bounds=lb, input_upper_bounds=ub
+    )
+    n = n_output_constraints
+    x = _sample_box(lb, ub)
+
+    _assert_contains(constraints, x, activation(x[:, :1]))
+    assert constraints.shape[0] == 2 * n
+    assert np.all(constraints[:n, -1] < 0)
+    assert np.all(constraints[n:, -1] > 0)

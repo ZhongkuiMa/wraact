@@ -12,6 +12,7 @@ from numpy import ndarray
 
 from wraact._acthull import SShapeHull
 from wraact._acthull._utils import cal_mn_constrs_with_one_y_dlp
+from wraact._constants import MIN_BOUNDS_RANGE_ONEY
 from wraact._enums import TopKSelector
 from wraact._oney._act import ActHullWithOneY
 
@@ -45,15 +46,36 @@ class SShapeHullWithOneY(ActHullWithOneY, SShapeHull, ABC):
         :return: Tuple of (constraints, dtype_cdd).
         """
         c = np.array(c, dtype=np.float64)
+        n = self._n_output_constrs
+        d = c.shape[1] - 1
 
-        c_mn = self.cal_mn_constrs(
-            c, v, lb, ub, self._n_output_constrs, topk_selector=self._topk_selector
-        )
+        if lb is not None and ub is not None and ub[0] - lb[0] < MIN_BOUNDS_RANGE_ONEY:
+            # The DLP lines lose all precision on a near-point interval and
+            # the lifting magnifies that error; the interval is sound there.
+            return self._upper_then_lower(self._get_one_y_interval_constrs(d, lb, ub), n), dtype_cdd
+
+        c_mn = self.cal_mn_constrs(c, v, lb, ub, n, topk_selector=self._topk_selector)
 
         if not np.all(np.isfinite(c_mn)):
-            c_mn = self._get_one_y_output_range_constrs(c.shape[1] - 1)
+            c_mn = self._upper_then_lower(self._get_one_y_output_range_constrs(d), n)
 
         return c_mn, dtype_cdd
+
+    @staticmethod
+    def _upper_then_lower(constraints: ndarray, n: int) -> ndarray:
+        """Lay out ``n`` upper rows (negative y-coef) then ``n`` lower rows.
+
+        Consumers split the output by position, so the layout is part of the
+        contract.
+        """
+        upper = constraints[constraints[:, -1] < 0]
+        lower = constraints[constraints[:, -1] > 0]
+        return np.vstack(
+            (
+                np.tile(upper, (ceil(n / len(upper)), 1))[:n],
+                np.tile(lower, (ceil(n / len(lower)), 1))[:n],
+            )
+        )
 
     def cal_sn_constrs(  # type: ignore[override]
         self,
@@ -152,7 +174,7 @@ class SShapeHullWithOneY(ActHullWithOneY, SShapeHull, ABC):
         )
 
         if cc_mu.shape[0] < n_output_constrs:
-            cc_su = cc_s[cc_s[:, -1] > 0]
+            cc_su = cc_s[cc_s[:, -1] < 0]
             n_fill = n_output_constrs - cc_mu.shape[0]
             if cc_su.shape[0] > 0:
                 reps = ceil(n_fill / cc_su.shape[0])
@@ -160,7 +182,7 @@ class SShapeHullWithOneY(ActHullWithOneY, SShapeHull, ABC):
                 cc_mu = np.vstack((cc_mu, temp))
 
         if cc_ml.shape[0] < n_output_constrs:
-            cc_sl = cc_s[cc_s[:, -1] < 0]
+            cc_sl = cc_s[cc_s[:, -1] > 0]
             n_fill = n_output_constrs - cc_ml.shape[0]
             if cc_sl.shape[0] > 0:
                 reps = ceil(n_fill / cc_sl.shape[0])

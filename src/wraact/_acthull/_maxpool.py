@@ -286,10 +286,14 @@ class MaxPoolHullDLP(_MaxPoolHullCommon):
         # Each row may spend its input-facet slack on one auxiliary piece.
         # Combining two independently maximal beta values would spend that
         # slack twice and can exclude concrete graph points.
-        beta_max = np.max(beta, axis=1, keepdims=True)
-        beta = np.where(beta < beta_max, 0.0, beta)
+        # Keep exactly one piece per row: ties at the maximum must not each
+        # receive the full beta.
+        rows = np.arange(beta.shape[0])
+        best = np.argmax(beta, axis=1)
+        single = np.zeros_like(beta)
+        single[rows, best] = beta[rows, best]
 
-        cc = -(beta @ pieces)
+        cc = -(single @ pieces)
         cc[:, :-1] += c
         return cc
 
@@ -422,15 +426,17 @@ class MaxPoolHull(_MaxPoolHullCommon):
         # Theoretically, there is at most one non-zero beta value, so the following is
         # redundant. But we still do this for numerical stability.
         # That means we only accept one non-zero beta value.
-        beta_max = np.max(beta, 1, keepdims=True)
-        beta = np.where(beta < beta_max, 0.0, beta)
+        # Keep exactly one beta per row. Ties at the maximum (common on
+        # symmetric polytopes) must not each spend the facet slack, and
+        # repeated coordinates in nt_idxs must accumulate, not overwrite.
+        rows = np.arange(beta.shape[0])
+        best = np.argmax(beta, axis=1)
+        beta_max = beta[rows, best]
 
         # The final constraints are Ax + b - \beta * (y - x_i) >= 0.
-        # Add Ax + b
         cc = c.copy()
-        # Add - \beta * (y - x_i)
-        cc[:, 1:][:, nt_idxs] += beta
-        cc = np.hstack((cc, -beta_max))
+        np.add.at(cc[:, 1:], (rows, nt_idxs[best]), beta_max)
+        cc = np.hstack((cc, -beta_max[:, None]))
 
         return cc
 
