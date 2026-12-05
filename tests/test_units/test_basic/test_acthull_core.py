@@ -24,13 +24,7 @@ def test_numeric_failure_does_not_write_caller_data() -> None:
         patch("pathlib.Path.open", side_effect=AssertionError("unexpected diagnostic write")),
         pytest.raises(RuntimeError, match="failed after numeric fallback"),
     ):
-        ActHull._record_and_raise_exception(
-            ValueError("invalid polytope"),
-            np.array([[1.0, 2.0]]),
-            np.array([[1.0, 0.0]]),
-            np.array([0.0]),
-            np.array([1.0]),
-        )
+        ActHull._record_and_raise_exception(ValueError("invalid polytope"))
 
 
 class TestActHullBoundsHandling:

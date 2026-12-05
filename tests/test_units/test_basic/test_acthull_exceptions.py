@@ -142,17 +142,30 @@ class TestActHullConstraintValidation:
             )
 
     def test_unbounded_polytope_raises_error(self, relu_hull_class):
-        """Test detection of unbounded polytope (missing bias column)."""
+        """An input polytope with a ray is rejected, naming the hull class."""
         hull = relu_hull_class()
+        # x1 >= -1, x2 >= -1, x1 <= 1: unbounded along +x2.
+        c = np.array([[1.0, 1.0, 0.0], [1.0, 0.0, 1.0], [1.0, -1.0, 0.0]])
 
-        # Create constraints with column format but check vertices fail
-        # The error is raised during vertex checking
-        lb = np.array([-1.0])
-        ub = np.array([1.0])
+        with pytest.raises(RuntimeError, match=r"ReLUHull failed.*Unbounded polytope"):
+            hull.cal_hull(input_constrs=c)
 
-        # This should work for single dimension
-        constraints = hull.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
-        assert constraints.shape[1] == 3  # 1D: 2*1+1
+    def test_array_like_bounds_are_accepted(self, relu_hull_class):
+        """Bounds given as lists behave like the equivalent ndarrays."""
+        hull = relu_hull_class()
+        from_lists = hull.cal_hull(input_lower_bounds=[-1.0, -2.0], input_upper_bounds=[1.0, 0.5])
+        from_arrays = hull.cal_hull(
+            input_lower_bounds=np.array([-1.0, -2.0]), input_upper_bounds=np.array([1.0, 0.5])
+        )
+
+        np.testing.assert_array_equal(from_lists, from_arrays)
+
+    def test_zero_dimensional_input_is_rejected(self, relu_hull_class):
+        """A hull over zero inputs has no (m, 2d+1) layout to return."""
+        with pytest.raises(ValueError, match="at least 1"):
+            relu_hull_class().cal_hull(
+                input_lower_bounds=np.zeros(0), input_upper_bounds=np.zeros(0)
+            )
 
     @pytest.mark.parametrize(
         "constraints",

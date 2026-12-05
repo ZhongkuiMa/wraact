@@ -14,9 +14,8 @@ from numpy import ndarray
 from wraact._constants import DEBUG, MIN_BOUNDS_RANGE_ACTHULL
 from wraact._exceptions import DegeneratedError, NotConvergedError
 
-# cdd.Error inherits from object, not BaseException (Python 3.11+ cannot
-# catch non-BaseException types in except clauses). It is kept here as a
-# safety gate: we catch it at a wider RuntimeError level instead.
+# Numeric failures that a retry in exact (fraction) arithmetic may fix.
+# pycddlib errors surface as RuntimeError subclasses, so they are covered.
 _CDD_ERRORS = (
     RuntimeError,
     ArithmeticError,
@@ -94,9 +93,8 @@ class ActHull(ABC):
         """
         if if_use_double_orders and not if_cal_multi_neuron_constrs:
             raise ValueError(
-                "if_use_double_orders should be True if if_cal_multi_neuron_constrs is "
-                "True because the double orders are calculated based on the "
-                "multi-neuron constraints to improve precision."
+                "if_use_double_orders requires if_cal_multi_neuron_constrs=True because "
+                "the double orders refine the multi-neuron constraints."
             )
         if not if_cal_single_neuron_constrs and not if_cal_multi_neuron_constrs:
             raise ValueError(
@@ -177,6 +175,11 @@ class ActHull(ABC):
             constraints = hull.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
             # constraints.shape = (num_constraints, 5)  # [b, x1, x2, y1, y2]
         """
+        # Accept any array-like bounds; the checks below need ndarray attributes.
+        if input_lower_bounds is not None:
+            input_lower_bounds = np.asarray(input_lower_bounds, dtype=np.float64)
+        if input_upper_bounds is not None:
+            input_upper_bounds = np.asarray(input_upper_bounds, dtype=np.float64)
         self._check_input_bounds(input_lower_bounds, input_upper_bounds)
         self._check_input_constrs(input_constrs)
         self._check_inputs(input_constrs, input_lower_bounds, input_upper_bounds)
@@ -203,6 +206,8 @@ class ActHull(ABC):
         assert d is not None, (
             "At least one of input_constrs, input_lower_bounds, or input_upper_bounds must be provided"
         )
+        if d == 0:
+            raise ValueError("The input dimension must be at least 1.")
         c = np.empty((0, 1 + d), dtype=np.float64)
         if c_i is not None:
             c = np.vstack((c, c_i))
@@ -423,19 +428,18 @@ class ActHull(ABC):
             ActHull._reversed_orders[d] = [0, *list(range(d, 0, -1))]
         return ActHull._reversed_orders[d]
 
-    @staticmethod
+    @classmethod
     def _cdd_retry(
+        cls,
         fn: Callable[..., tuple[ndarray, Literal["float", "fraction"]]],
         fallback_args: tuple,
         fallback_kwargs: dict,
-        error_ctx: dict,
     ) -> tuple[ndarray, Literal["float", "fraction"]]:
         """Try CDD operation with float; fall back to fraction on error.
 
         :param fn: CDD operation (cal_vertices or cal_constrs).
         :param fallback_args: Positional args for fn (excluding dtype_cdd).
         :param fallback_kwargs: Keyword args for fn.
-        :param error_ctx: Context dict for _record_and_raise_exception.
         :return: (result, dtype_cdd_used).
         :raises RuntimeError: If both float and fraction fail.
         """
@@ -451,7 +455,7 @@ class ActHull(ABC):
                     *fallback_args, **{**fallback_kwargs, "dtype_cdd": "fraction"}
                 )
             except _CDD_ERRORS as e:
-                ActHull._record_and_raise_exception(e, **error_ctx)
+                cls._record_and_raise_exception(e)
         return result, dtype_cdd
 
     def _cal_vertices_with_exception(
@@ -486,7 +490,7 @@ class ActHull(ABC):
             try:
                 return _run_and_check("fraction")  # type: ignore[return-value]
             except _CDD_ERRORS as e:
-                self._record_and_raise_exception(e, c, None, lb, ub)
+                self._record_and_raise_exception(e)
         # unreachable
         raise RuntimeError("Vertex computation failed.")  # pragma: no cover
 
@@ -515,11 +519,10 @@ class ActHull(ABC):
         :raises RuntimeError: If constraint computation fails with both float
             and fractional arithmetic.
         """
-        output_constrs, dtype_cdd = ActHull._cdd_retry(
+        output_constrs, dtype_cdd = self._cdd_retry(
             self.cal_constrs,
             (c, v, lb, ub),
             {"dtype_cdd": dtype_cdd},
-            {"c": c, "v": v, "l": lb, "u": ub},
         )
         return output_constrs, dtype_cdd
 
@@ -685,8 +688,8 @@ class ActHull(ABC):
     def _check_vertices(v: ndarray):
         if len(v) == 0:
             raise RuntimeError(
-                "Zero vertices. The input polytope is infeasible. "
-                "This should not happen and there is a bug in the code."
+                "Zero vertices: the input polytope is infeasible (empty). "
+                "Check the input constraints and bounds."
             )
 
         if np.any(v[:, 0] != 1.0):
@@ -710,19 +713,12 @@ class ActHull(ABC):
             )
 
     @classmethod
-    def _record_and_raise_exception(
-        cls, e: Exception, c: ndarray, v: ndarray | None, l: ndarray | None, u: ndarray | None
-    ) -> NoReturn:
+    def _record_and_raise_exception(cls, e: Exception) -> NoReturn:
         """Re-raise a failed numeric retry without persisting caller data.
 
         :param e: The original exception.
-        :param c: Input constraints at the time of failure.
-        :param v: Vertices at the time of failure, or ``None``.
-        :param l: Lower bounds, or ``None``.
-        :param u: Upper bounds, or ``None``.
         :raises RuntimeError: Always raised with the original exception chained.
         """
-        del c, v, l, u
         raise RuntimeError(f"{cls.__name__} failed after numeric fallback: {e}") from e
 
     @property
