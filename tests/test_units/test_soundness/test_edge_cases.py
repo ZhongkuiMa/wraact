@@ -16,6 +16,7 @@ __docformat__ = "restructuredtext"
 import numpy as np
 import pytest
 
+from wraact import ELUHullWithOneY, LeakyReLUHullWithOneY, MaxPoolHullWithOneY, ReLUHullWithOneY
 from wraact._acthull import ReLUHull, SigmoidHull, TanhHull
 from wraact._exceptions import DegeneratedError
 
@@ -150,6 +151,18 @@ class TestVerySmallBounds:
 
         with pytest.raises(DegeneratedError, match="Polytope too small"):
             hull.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
+
+    @pytest.mark.parametrize(
+        "hull_class",
+        [ReLUHullWithOneY, LeakyReLUHullWithOneY, ELUHullWithOneY, MaxPoolHullWithOneY],
+    )
+    def test_one_y_tiny_range_reports_degeneracy(self, hull_class):
+        """One-y hulls report a narrow polytope as degenerate, not as a crash."""
+        lb = np.array([-0.015, -0.015, -0.015])
+        ub = np.array([0.015, 0.015, 0.015])
+
+        with pytest.raises(DegeneratedError, match="Polytope too small"):
+            hull_class().cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
 
 
 class TestMixedScaleBounds:

@@ -14,6 +14,7 @@ from wraact._acthull import ReLULikeHull
 from wraact._acthull._utils import cal_mn_constrs_with_one_y_dlp
 from wraact._constants import MIN_BOUNDS_RANGE_ONEY
 from wraact._enums import TopKSelector
+from wraact._exceptions import DegeneratedError
 from wraact._oney._act import ActHullWithOneY
 
 
@@ -44,7 +45,7 @@ class ReLULikeHullWithOneY(ActHullWithOneY, ReLULikeHull, ABC):
         :param ub: Upper bounds per dimension.
         :param dtype_cdd: Data type for pycddlib. Default: "float".
         :return: Tuple of (constraints, dtype_cdd).
-        :raises ValueError: If polytope bounds range is too small.
+        :raises DegeneratedError: If polytope bounds range is too small.
         """
         c = np.array(c, dtype=np.float64)
 
@@ -61,7 +62,7 @@ class ReLULikeHullWithOneY(ActHullWithOneY, ReLULikeHull, ABC):
             # We do not want to remove the trivial cases of MaxPool function (one vertex
             # and one piece).
             min_range = np.min(np.abs(ub_arr - lb_arr))
-            raise ValueError(
+            raise DegeneratedError(
                 f"Polytope too small: minimum range {min_range:.6f} < "
                 f"threshold {MIN_BOUNDS_RANGE_ONEY}. Cannot compute reliable constraints."
             )
