@@ -201,8 +201,8 @@ class _MaxPoolHullCommon(ReLULikeHull):
         mask_max = v[:, 1:] == row_max
         # If one row has multiple maximum values, the row is a trivial case.
         # Find the row that has only one maximum value.
-        # Actually, theoretically, there must at least one vertex with only one maximum
-        # dimension on a piece.
+        # Every vertex may be tied (e.g. [0.5, 1.5]^4 cut by sum(x) >= 4.79); callers
+        # handle an empty result.
         mask_nontrivial = np.sum(mask_max, axis=1) == 1
         # Record the column index of the non-trivial maximum value.
         nt_idxs = np.argmax(mask_max[mask_nontrivial], axis=1)

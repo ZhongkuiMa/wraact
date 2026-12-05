@@ -190,25 +190,21 @@ class SShapeHull(ActHull, ABC):
                 *args, return_single_neuron_constrs=False
             )
 
-            if self._if_cal_mn_constrs:
-                if dlp_lines_l is not None:
-                    cc_l, v_l = cal_mn_constrs_with_one_y_dlp(
-                        i, cc_l, v_l, dlp_lines_l, dlp_point_l, is_convex=False
-                    )
-                if dlp_lines_u is not None:
-                    cc_u, v_u = cal_mn_constrs_with_one_y_dlp(
-                        i, cc_u, v_u, dlp_lines_u, dlp_point_u, is_convex=True
-                    )
+            if dlp_lines_l is not None:
+                cc_l, v_l = cal_mn_constrs_with_one_y_dlp(
+                    i, cc_l, v_l, dlp_lines_l, dlp_point_l, is_convex=False
+                )
+            if dlp_lines_u is not None:
+                cc_u, v_u = cal_mn_constrs_with_one_y_dlp(
+                    i, cc_u, v_u, dlp_lines_u, dlp_point_u, is_convex=True
+                )
 
         cc = np.empty((0, 2 * d + 1), dtype=np.float64)
 
         if self._if_cal_sn_constrs:
             cc = np.vstack((cc, self._get_interval_output_constrs(lb, ub)))
 
-        if self._if_cal_mn_constrs:
-            cc = np.vstack((cc, cc_l, cc_u))
-
-        return cc
+        return np.vstack((cc, cc_l, cc_u))
 
     @classmethod
     def _construct_dlp(
