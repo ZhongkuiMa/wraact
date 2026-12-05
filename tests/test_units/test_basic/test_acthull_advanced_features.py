@@ -2,9 +2,8 @@
 
 Tests for hard-to-reach code paths in acthull/_act.py:
 1. Double orders mode (reverse order constraint calculation)
-2. DEBUG mode (error propagation without exception handling)
-3. Input validation (dimension mismatches, bounds errors)
-4. Exception recovery (fractional fallback, error logging)
+2. Input validation (dimension mismatches, bounds errors)
+3. Exception recovery (fractional fallback, error logging)
 """
 
 __docformat__ = "restructuredtext"
@@ -12,7 +11,6 @@ __docformat__ = "restructuredtext"
 import numpy as np
 import pytest
 
-from wraact import _constants
 from wraact._acthull._act import ActHull
 
 
@@ -146,102 +144,6 @@ class TestActHullDoubleOrders:
             # All results should be identical
             for i in range(1, len(results)):
                 assert results[0] == results[i], f"Dimension {dim} produced different results"
-
-
-class TestActHullDEBUGMode:
-    """Test ActHull with DEBUG mode enabled."""
-
-    def test_debug_mode_vertex_calculation(self, relu_hull_class):
-        """Test ActHull with DEBUG=True for vertex calculation.
-
-        Tests lines 339-341 in acthull/_act.py:
-        - Direct vertex calculation without exception handling
-        - Errors propagate immediately when DEBUG=True
-        """
-        # Save original DEBUG state
-        original_debug = _constants.DEBUG
-
-        try:
-            _constants.DEBUG = True
-
-            lb = np.array([-1.0, -1.0])
-            ub = np.array([1.0, 1.0])
-
-            hull = relu_hull_class()
-            constraints = hull.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
-
-            # Should execute lines 339-341 (DEBUG vertex path)
-            assert np.all(np.isfinite(constraints))
-
-        finally:
-            _constants.DEBUG = original_debug
-
-    def test_debug_mode_constraint_calculation(self, relu_hull_class):
-        """Test ActHull with DEBUG=True for constraint calculation.
-
-        Tests lines 378-379 in acthull/_act.py:
-        - Direct constraint calculation without exception handling
-        """
-        original_debug = _constants.DEBUG
-
-        try:
-            _constants.DEBUG = True
-
-            lb = np.array([-1.0, -1.0])
-            ub = np.array([1.0, 1.0])
-
-            hull = relu_hull_class(if_cal_multi_neuron_constrs=True)
-            constraints = hull.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
-
-            # Should execute lines 378-379 (DEBUG constraint path)
-            assert np.all(np.isfinite(constraints))
-
-        finally:
-            _constants.DEBUG = original_debug
-
-    def test_debug_mode_multiple_activations(self, elu_hull_class, leakyrelu_hull_class):
-        """Test DEBUG mode with different activation functions."""
-        original_debug = _constants.DEBUG
-
-        try:
-            _constants.DEBUG = True
-
-            lb = np.array([-1.0, -1.0])
-            ub = np.array([1.0, 1.0])
-
-            # Test ELU
-            hull_elu = elu_hull_class()
-            c_elu = hull_elu.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
-            assert np.all(np.isfinite(c_elu))
-
-            # Test LeakyReLU
-            hull_lrelu = leakyrelu_hull_class()
-            c_lrelu = hull_lrelu.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
-            assert np.all(np.isfinite(c_lrelu))
-
-        finally:
-            _constants.DEBUG = original_debug
-
-    def test_debug_mode_restored_after_error(self):
-        """Test that DEBUG state is properly restored even after errors.
-
-        Tests proper state management of DEBUG flag.
-        """
-        original_debug = _constants.DEBUG
-
-        try:
-            # Set DEBUG to True
-            _constants.DEBUG = True
-            assert _constants.DEBUG is True
-
-            # Simulate work
-
-        finally:
-            # Restore original
-            _constants.DEBUG = original_debug
-
-        # Should be restored
-        assert original_debug == _constants.DEBUG
 
 
 class TestActHullInputValidation:

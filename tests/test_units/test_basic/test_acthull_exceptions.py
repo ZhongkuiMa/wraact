@@ -472,3 +472,13 @@ class TestActHullNaNInfValidation:
             input_upper_bounds=np.array([1.0, 1.0]),
         )
         assert constraints is not None
+
+
+def test_box_below_minimum_range_raises_degenerated_error(relu_hull_class):
+    """A box narrower than MIN_BOUNDS_RANGE_ACTHULL is rejected, not approximated."""
+    from wraact import DegeneratedError
+
+    with pytest.raises(DegeneratedError, match="minimum range"):
+        relu_hull_class().cal_hull(
+            input_lower_bounds=np.zeros(2), input_upper_bounds=np.full(2, 1e-3)
+        )

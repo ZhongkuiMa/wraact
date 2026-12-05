@@ -91,3 +91,15 @@ def test_dlp_contains_corner_that_exposes_piece_orientation() -> None:
     point = np.append(x, np.max(x))
 
     assert np.min(constraints[:, 0] + constraints[:, 1:] @ point) >= -1e-8
+
+
+@pytest.mark.parametrize("hull_class", [MaxPoolHull, MaxPoolHullDLP])
+@pytest.mark.parametrize("d", [2, 3, 4])
+def test_single_neuron_constraints_are_stable_across_cached_calls(hull_class, d) -> None:
+    """A second call for the same dimension (served from the cache) is identical."""
+    lb, ub = -np.ones(d), np.ones(d)
+
+    first = hull_class.cal_sn_constrs(lb, ub)
+    second = hull_class.cal_sn_constrs(lb, ub)
+
+    np.testing.assert_array_equal(first, second)

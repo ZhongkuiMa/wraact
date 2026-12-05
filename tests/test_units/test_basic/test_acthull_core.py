@@ -244,3 +244,59 @@ class TestActHullReproducibility:
 
         for i in range(1, len(results)):
             np.testing.assert_array_equal(results[0], results[i])
+
+
+def _fail_on_float(original):
+    """Wrap a CDD call so the float attempt fails and the fraction retry runs."""
+
+    def wrapped(*args, **kwargs):
+        dtype = kwargs.get("dtype_cdd", args[-1] if args else None)
+        if dtype == "float":
+            raise ArithmeticError("forced float failure")
+        return original(*args, **kwargs)
+
+    return wrapped
+
+
+@pytest.mark.parametrize("method", ["cal_vertices", "cal_constrs"])
+def test_float_failure_retries_in_fraction_without_debug(method, monkeypatch) -> None:
+    """Outside DEBUG a float CDD failure falls back to exact arithmetic."""
+    from wraact import ReLUHull
+    from wraact._acthull import _act
+
+    hull = ReLUHull()
+    monkeypatch.setattr(_act, "DEBUG", False)
+    monkeypatch.setattr(hull, method, _fail_on_float(getattr(hull, method)))
+
+    constraints = hull.cal_hull(input_lower_bounds=-np.ones(2), input_upper_bounds=np.ones(2))
+
+    assert np.all(np.isfinite(constraints))
+
+
+@pytest.mark.parametrize("method", ["cal_vertices", "cal_constrs"])
+def test_debug_propagates_the_float_failure(method, monkeypatch) -> None:
+    """DEBUG disables the fraction retry so the original error surfaces."""
+    from wraact import ReLUHull
+    from wraact._acthull import _act
+
+    hull = ReLUHull()
+    monkeypatch.setattr(_act, "DEBUG", True)
+    monkeypatch.setattr(hull, method, _fail_on_float(getattr(hull, method)))
+
+    with pytest.raises(ArithmeticError, match="forced float failure"):
+        hull.cal_hull(input_lower_bounds=-np.ones(2), input_upper_bounds=np.ones(2))
+
+
+def test_combined_mode_keeps_rows_of_both_constraint_kinds(relu_hull_class) -> None:
+    """Single + multi-neuron mode returns at least as many rows as either alone."""
+    lb, ub = -np.ones(3), np.ones(3)
+
+    def rows(*, single, multi):
+        hull = relu_hull_class(
+            if_cal_single_neuron_constrs=single, if_cal_multi_neuron_constrs=multi
+        )
+        return hull.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub).shape[0]
+
+    both = rows(single=True, multi=True)
+    assert both >= rows(single=True, multi=False)
+    assert both >= rows(single=False, multi=True)

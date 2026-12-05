@@ -22,6 +22,7 @@ For each function, verify:
 __docformat__ = "restructuredtext"
 
 import numpy as np
+import pytest
 
 from wraact._exceptions import NotConvergedError
 from wraact._tangent_lines import (
@@ -379,3 +380,50 @@ class TestTangentLineNumericalProperties:
 
         # Should match the input slope k
         assert np.isclose(derivative, k[0], atol=1e-4)
+
+
+def _sigmoid(x):
+    return 1.0 / (1.0 + np.exp(-x))
+
+
+@pytest.mark.parametrize("get_big", [True, False])
+@pytest.mark.parametrize(
+    ("function", "derivative", "tangent", "slopes"),
+    [
+        pytest.param(
+            _sigmoid,
+            lambda x: _sigmoid(x) * (1.0 - _sigmoid(x)),
+            get_parallel_tangent_line_sigmoid_np,
+            [1e-3, 0.1, 0.248, 0.249],
+            id="sigmoid",
+        ),
+        pytest.param(
+            np.tanh,
+            lambda x: 1.0 - np.tanh(x) ** 2,
+            get_parallel_tangent_line_tanh_np,
+            [1e-3, 0.5, 0.999],
+            id="tanh",
+        ),
+    ],
+)
+def test_parallel_tangent_touches_curve_at_extreme_slopes(
+    function, derivative, tangent, slopes, get_big
+):
+    """Near-zero and near-maximal slopes still give an exact tangent."""
+    b, k, x = tangent(np.array(slopes), get_big=get_big)
+
+    np.testing.assert_allclose(k, slopes)
+    np.testing.assert_allclose(b + k * x, function(x), atol=1e-12)
+    np.testing.assert_allclose(derivative(x), k, atol=1e-12)
+    assert np.all(x > 0) if get_big else np.all(x < 0)
+
+
+@pytest.mark.parametrize("get_big", [True, False])
+def test_second_tangent_tanh_passes_through_x1_and_touches_at_x2(get_big):
+    """The returned line meets tanh at x1 and is tangent at x2."""
+    x1 = np.array([0.01, 0.5, 0.99, -2.0, 3.0])
+    b, k, x2 = get_second_tangent_line_tanh_np(x1, get_big=get_big)
+
+    np.testing.assert_allclose(b + k * x1, np.tanh(x1), atol=1e-9)
+    np.testing.assert_allclose(b + k * x2, np.tanh(x2), atol=1e-12)
+    np.testing.assert_allclose(1.0 - np.tanh(x2) ** 2, k, atol=1e-12)

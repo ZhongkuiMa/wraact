@@ -22,6 +22,7 @@ For each activation function, test:
 __docformat__ = "restructuredtext"
 
 import numpy as np
+import pytest
 
 from wraact._acthull import ELUHull, LeakyReLUHull, MaxPoolHull, ReLUHull, SigmoidHull, TanhHull
 from wraact._oney import (
@@ -388,3 +389,25 @@ class TestWithOneYAdvancedFeatures:
         assert result is not None
 
         assert np.all(np.isfinite(result))
+
+
+@pytest.mark.parametrize(
+    "hull_class",
+    [
+        ReLUHullWithOneY,
+        LeakyReLUHullWithOneY,
+        ELUHullWithOneY,
+        MaxPoolHullWithOneY,
+        SigmoidHullWithOneY,
+        TanhHullWithOneY,
+    ],
+)
+def test_oney_repeated_calls_are_deterministic(hull_class):
+    """Two calls on the same box return identical constraints."""
+    hull = hull_class()
+    lb, ub = -np.ones(2), np.ones(2)
+
+    first = hull.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
+    second = hull.cal_hull(input_lower_bounds=lb, input_upper_bounds=ub)
+
+    np.testing.assert_array_equal(first, second)
