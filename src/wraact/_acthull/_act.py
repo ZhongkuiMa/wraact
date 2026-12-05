@@ -57,10 +57,10 @@ class ActHull(ABC):
     """
 
     _reversed_orders: ClassVar[dict[int, list[int]]] = {}
-    _supports_singleton_sn_shortcut: ClassVar[bool] = False
     """This is a cache for the reversed orders of the input variables. The key is the
     dimension of the input space and the value is the reversed order of the input
     variable indices."""
+    _supports_singleton_sn_shortcut: ClassVar[bool] = False
 
     __slots__ = (
         "_dtype_cdd",

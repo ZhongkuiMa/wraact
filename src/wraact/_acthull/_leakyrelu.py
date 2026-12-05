@@ -36,10 +36,6 @@ class LeakyReLUHull(ReLULikeHull):
         We use *triangle relaxation* to calculate the single-neuron constraints of
         LeakyReLU.
 
-        .. seealso::
-
-            Refer to the paper ???
-
 
         :param lb: The lower bounds of the input variables.
         :param ub: The upper bounds of the input variables.

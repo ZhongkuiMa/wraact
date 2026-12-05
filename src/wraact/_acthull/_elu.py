@@ -37,13 +37,9 @@ class ELUHull(ReLULikeHull):
         the single-neuron constraints. Also, we construct constraints for the lower
         bound of the activation function.
 
-        .. seealso::
-
-            Refer to the paper ???
-
-        :param lb:
-        :param ub:
-        :return:
+        :param lb: The lower bounds of the input variables.
+        :param ub: The upper bounds of the input variables.
+        :return: The single-neuron constraints of the function hull.
         """
         d = lb.shape[0]
         rows: list[ndarray] = []

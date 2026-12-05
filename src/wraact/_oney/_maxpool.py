@@ -35,7 +35,7 @@ class _MaxPoolHullWithOneYBase(ReLULikeHullWithOneY):
         ub: ndarray | None = None,
         dtype_cdd: Literal["float", "fraction"] = "float",
     ) -> tuple[ndarray, Literal["float", "fraction"]]:
-        """Compute single-output MaxPool DLP hull constraints.
+        """Compute single-output MaxPool hull constraints (exact or DLP).
 
         :param c: Input constraints. Shape: ``_, d``.
         :param v: Vertices. Shape: ``_, d``.
@@ -60,10 +60,7 @@ class _MaxPoolHullWithOneYBase(ReLULikeHullWithOneY):
         """
         d = lb.shape[0]
 
-        # Upper bounds
-        # Reference: Formal Verification of Piece-Wise Linear Feed-Forward Neural
-        # Networks, https://arxiv.org/pdf/1705.01320
-        # y <= sum(x_i - l_i) + l_max
+        # Upper bound: y <= max(ub).
         c_u = np.zeros((1, d + 2), dtype=np.float64)
 
         c_u[-1, 0] = np.max(ub)
