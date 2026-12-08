@@ -14,7 +14,7 @@ Main classes:
 """
 
 __docformat__ = "restructuredtext"
-__version__ = "2026.11.0"
+__version__ = "2026.12.0"
 
 from wraact._acthull import (
     ActHull,
